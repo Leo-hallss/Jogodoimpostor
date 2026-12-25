@@ -94,7 +94,7 @@ test('validarCategoria devolve a categoria limpa (espaços removidos)', () => {
   assert.equal(r.categoria.pares[0].b, 'Lua');
 });
 
-test('as 7 categorias incluídas têm 20 pares válidos, sem repetir pares nem palavras', () => {
+test('as 7 categorias incluídas têm 40 pares válidos, sem repetir pares nem palavras', () => {
   const cats = L.CATEGORIAS_INCLUIDAS;
   assert.equal(cats.length, 7);
   const ids = new Set(cats.map((c) => c.id));
@@ -102,7 +102,7 @@ test('as 7 categorias incluídas têm 20 pares válidos, sem repetir pares nem p
   const nomes = cats.map((c) => c.nome);
   assert.deepEqual([...nomes], ['Comida', 'Animais', 'Lugares', 'Profissões', 'Objetos', 'Desporto', 'Filmes e séries']);
   for (const c of cats) {
-    assert.equal(c.pares.length, 20, c.nome + ' deve ter 20 pares');
+    assert.equal(c.pares.length, 40, c.nome + ' deve ter 40 pares');
     const v = L.validarCategoria({ nome: c.nome, pares: c.pares });
     assert.equal(v.ok, true, c.nome + ': ' + v.erros.join(' '));
     const pares = new Set();
@@ -121,8 +121,8 @@ test('as 7 categorias incluídas têm 20 pares válidos, sem repetir pares nem p
 });
 
 test('criarPool: "aleatoria" junta todas as categorias e uma categoria fica só com as suas', () => {
-  assert.equal(L.criarPool(L.CATEGORIAS_INCLUIDAS, 'aleatoria').length, 140);
-  assert.equal(L.criarPool(L.CATEGORIAS_INCLUIDAS, 'animais').length, 20);
+  assert.equal(L.criarPool(L.CATEGORIAS_INCLUIDAS, 'aleatoria').length, 280);
+  assert.equal(L.criarPool(L.CATEGORIAS_INCLUIDAS, 'animais').length, 40);
   assert.throws(() => L.criarPool(L.CATEGORIAS_INCLUIDAS, 'nao-existe'));
 });
 
@@ -171,14 +171,14 @@ test('não repete o mesmo par enquanto houver pares por usar, depois recomeça',
   const pool = L.criarPool([cat], cat.id);
   let usados = [];
   const vistos = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 40; i++) {
     const p = L.sortearPartida({ jogadores: ['A', 'B', 'C'], pool, usados, aleatorio: prng(i + 1) });
     usados = p.usados;
     vistos.push(p.chavePar);
   }
-  assert.equal(new Set(vistos).size, 20, 'os 20 pares devem sair sem repetir');
-  const p21 = L.sortearPartida({ jogadores: ['A', 'B', 'C'], pool, usados, aleatorio: prng(99) });
-  assert.equal(p21.usados.length, 1, 'ao esgotar, o ciclo recomeça');
+  assert.equal(new Set(vistos).size, 40, 'os 40 pares devem sair sem repetir');
+  const p41 = L.sortearPartida({ jogadores: ['A', 'B', 'C'], pool, usados, aleatorio: prng(99) });
+  assert.equal(p41.usados.length, 1, 'ao esgotar, o ciclo recomeça');
 });
 
 test('sortearPartida recusa menos de 3 ou mais de 15 jogadores', () => {

@@ -15,7 +15,7 @@ Com 3 a 7 jogadores há 1 impostor; com 8 a 15 há 2.
 
 ## Categorias
 
-- Incluídas: Comida, Animais, Lugares, Profissões, Objetos, Desporto, Filmes e séries (20 pares cada).
+- Incluídas: Comida, Animais, Lugares, Profissões, Objetos, Desporto, Filmes e séries (40 pares cada).
 - Próprias: "Criar categoria" no início. Cada categoria tem pelo menos 3 pares. Cada par tem duas palavras parecidas: o grupo recebe uma e o impostor a outra. O jogo sorteia qual.
 
 ## Dados
