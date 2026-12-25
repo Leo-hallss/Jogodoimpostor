@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1140">
+<meta name="color-scheme" content="dark">
+<title>Jogo do Impostor</title>
+<style>
+:root {
+  --fundo-1: #1d1140;
+  --fundo-2: #3b1f6e;
+  --cartao: #2b1958;
+  --cartao-borda: #6f4fb0;
+  --texto: #fff7ec;
+  --texto-suave: #d9cdf0;
+  --acento: #ffcc33;
+  --acento-texto: #1d1140;
+  --erro: #ffd0d0;
+  --erro-borda: #ff8080;
+  --perigo: #ff8080;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--fundo-1); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  background:
+    radial-gradient(900px 500px at 15% -10%, #6a3bb0 0%, transparent 60%),
+    linear-gradient(180deg, var(--fundo-2) 0%, var(--fundo-1) 100%);
+  background-attachment: fixed;
+}
+main {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+.pagina { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h1 {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 8vw, 34px);
+  line-height: 1.15;
+  font-weight: 900;
+  color: var(--acento);
+  overflow-wrap: anywhere;
+}
+h1:focus { outline: none; }
+h2 { margin: 0; font-size: 19px; color: var(--texto); }
+p { margin: 0; overflow-wrap: anywhere; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+.marca {
+  align-self: flex-start;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transform: rotate(-2deg);
+}
+.cartao {
+  background: var(--cartao);
+  border: 2px solid var(--cartao-borda);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.centro { align-items: center; text-align: center; padding: 28px 18px; }
+.rotulo { font-size: 14px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--texto-suave); overflow-wrap: anywhere; }
+.ajuda { font-size: 15px; color: var(--texto-suave); }
+.instrucao { font-size: 20px; font-weight: 700; }
+.nome-grande {
+  font-size: clamp(40px, 13vw, 64px);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--acento);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.palavra {
+  font-size: clamp(36px, 11vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--acento);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.vencedor { font-size: clamp(26px, 8vw, 34px); font-weight: 900; color: var(--acento); overflow-wrap: anywhere; }
+.erro {
+  background: #4a1220;
+  border: 2px solid var(--erro-borda);
+  color: var(--erro);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+.aviso {
+  background: #17402e;
+  border: 2px solid #5fd39a;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+label { font-weight: 700; font-size: 15px; }
+input, select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #b9a3e6;
+  background: #fff7ec;
+  color: #1d1140;
+}
+.campos { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.linha { display: flex; gap: 10px; align-items: stretch; min-width: 0; }
+.linha input { flex: 1 1 0; }
+.linha button { width: auto; min-width: 118px; }
+button {
+  font: inherit;
+  font-weight: 800;
+  font-size: 17px;
+  min-height: 48px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: var(--acento);
+  color: var(--acento-texto);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.secundario { background: transparent; color: var(--texto); border-color: #b9a3e6; }
+button.perigo { background: var(--perigo); color: #2a0a0a; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+input:focus-visible, select:focus-visible { outline-color: var(--acento); }
+.lista { display: flex; flex-direction: column; gap: 8px; }
+.lista > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  background: #2f1d62;
+  border-radius: 12px;
+  min-width: 0;
+}
+.lista .nome { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.lista > li > button { width: auto; min-width: 118px; }
+.lista-cat { display: flex; flex-direction: column; gap: 10px; padding: 10px; background: #2f1d62; border-radius: 14px; min-width: 0; }
+.info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.info .nome { font-weight: 700; overflow-wrap: anywhere; }
+.acoes { display: flex; gap: 8px; min-width: 0; }
+.acoes button { flex: 1 1 0; min-width: 0; }
+.confirmar {
+  background: #3d1b4e;
+  border: 2px solid var(--perigo);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ordem li::before {
+  counter-increment: item;
+  content: counter(item) ".";
+  font-weight: 900;
+  color: var(--acento);
+  min-width: 26px;
+}
+ol.ordem { counter-reset: item; }
+.opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.opcao {
+  background: #2f1d62;
+  color: var(--texto);
+  border: 2px solid #7f63c2;
+  text-align: left;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.opcao[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+.contador { font-weight: 700; }
+.par {
+  border: 2px solid var(--cartao-borda);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  min-width: 0;
+}
+.par legend { font-weight: 800; padding: 0 6px; }
+.resumo p { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <noscript><p>Este jogo precisa de JavaScript ativo.</p></noscript>
+</main>
+
+<script id="logica">
+(function (raiz) {
+  'use strict';
+
+  var MIN_JOGADORES = 3;
+  var MAX_JOGADORES = 15;
+  var MAX_NOME = 20;
+  var MIN_PARES = 3;
+  var MAX_TEXTO = 30;
+
+  function cat(id, nome, pares) {
+    return {
+      id: id,
+      nome: nome,
+      pares: pares.map(function (p) { return { a: p[0], b: p[1] }; })
+    };
+  }
+
+  var CATEGORIAS_INCLUIDAS = [
+    cat('comida', 'Comida', [
+      ['Pizza', 'Lasanha'],
+      ['Pão', 'Broa'],
+      ['Bolo', 'Pudim'],
+      ['Queijo', 'Requeijão'],
+      ['Arroz', 'Massa'],
+      ['Francesinha', 'Hambúrguer'],
+      ['Bacalhau', 'Sardinha'],
+      ['Caldo verde', 'Sopa'],
+      ['Gelado', 'Mousse'],
+      ['Croquete', 'Rissol'],
+      ['Bifana', 'Prego'],
+      ['Azeitona', 'Alcaparra'],
+      ['Mel', 'Compota'],
+      ['Pêssego', 'Damasco'],
+      ['Bolacha Maria', 'Torrada'],
+      ['Vinho verde', 'Espumante'],
+      ['Sumo de laranja', 'Limonada'],
+      ['Chouriço', 'Morcela'],
+      ['Ovo estrelado', 'Omelete'],
+      ['Pastel de nata', 'Queijada']
+    ]),
+    cat('animais', 'Animais', [
+      ['Lobo', 'Raposa'],
+      ['Gato', 'Lince'],
+      ['Cão', 'Chacal'],
+      ['Cavalo', 'Burro'],
+      ['Vaca', 'Búfalo'],
+      ['Galinha', 'Perdiz'],
+      ['Pombo', 'Gaivota'],
+      ['Águia', 'Falcão'],
+      ['Coruja', 'Morcego'],
+      ['Coelho', 'Lebre'],
+      ['Toupeira', 'Rato'],
+      ['Cobra', 'Lagarto'],
+      ['Polvo', 'Lula'],
+      ['Caranguejo', 'Lagosta'],
+      ['Golfinho', 'Tubarão'],
+      ['Ouriço', 'Texugo'],
+      ['Veado', 'Gamo'],
+      ['Urso', 'Panda'],
+      ['Elefante', 'Rinoceronte'],
+      ['Macaco', 'Gorila']
+    ]),
+    cat('lugares', 'Lugares', [
+      ['Praia', 'Lagoa'],
+      ['Montanha', 'Vale'],
+      ['Aldeia', 'Herdade'],
+      ['Igreja', 'Capela'],
+      ['Mercado', 'Supermercado'],
+      ['Biblioteca', 'Livraria'],
+      ['Estádio', 'Pavilhão'],
+      ['Hospital', 'Farmácia'],
+      ['Escola', 'Creche'],
+      ['Aeroporto', 'Estação'],
+      ['Porto', 'Marina'],
+      ['Castelo', 'Palácio'],
+      ['Museu', 'Galeria'],
+      ['Teatro', 'Cinema'],
+      ['Piscina', 'Termas'],
+      ['Cemitério', 'Mosteiro'],
+      ['Floresta', 'Pinhal'],
+      ['Ilha', 'Península'],
+      ['Garagem', 'Oficina'],
+      ['Bairro', 'Centro']
+    ]),
+    cat('profissoes', 'Profissões', [
+      ['Médico', 'Enfermeiro'],
+      ['Professor', 'Bibliotecário'],
+      ['Padeiro', 'Pasteleiro'],
+      ['Canalizador', 'Eletricista'],
+      ['Pedreiro', 'Carpinteiro'],
+      ['Pintor', 'Escultor'],
+      ['Cozinheiro', 'Empregado de mesa'],
+      ['Motorista', 'Taxista'],
+      ['Polícia', 'Bombeiro'],
+      ['Advogado', 'Juiz'],
+      ['Jornalista', 'Escritor'],
+      ['Farmacêutico', 'Dentista'],
+      ['Veterinário', 'Tratador'],
+      ['Pescador', 'Marinheiro'],
+      ['Agricultor', 'Pastor'],
+      ['Arquiteto', 'Engenheiro'],
+      ['Cabeleireiro', 'Barbeiro'],
+      ['Carteiro', 'Estafeta'],
+      ['Ator', 'Cantor'],
+      ['Músico', 'Realizador']
+    ]),
+    cat('objetos', 'Objetos', [
+      ['Garfo', 'Colher'],
+      ['Chave', 'Cadeado'],
+      ['Martelo', 'Serrote'],
+      ['Tesoura', 'Faca'],
+      ['Frigorífico', 'Forno'],
+      ['Televisão', 'Rádio'],
+      ['Telemóvel', 'Tablet'],
+      ['Guarda-chuva', 'Impermeável'],
+      ['Sofá', 'Poltrona'],
+      ['Almofada', 'Cobertor'],
+      ['Espelho', 'Janela'],
+      ['Lanterna', 'Vela'],
+      ['Caneta', 'Lápis'],
+      ['Relógio', 'Despertador'],
+      ['Balde', 'Alguidar'],
+      ['Vassoura', 'Esfregona'],
+      ['Ferro de engomar', 'Secador'],
+      ['Mala', 'Mochila'],
+      ['Óculos', 'Lupa'],
+      ['Panela', 'Frigideira']
+    ]),
+    cat('desporto', 'Desporto', [
+      ['Futebol', 'Futsal'],
+      ['Andebol', 'Basquetebol'],
+      ['Ténis', 'Badminton'],
+      ['Natação', 'Polo aquático'],
+      ['Ciclismo', 'Motocross'],
+      ['Surf', 'Bodyboard'],
+      ['Esqui', 'Snowboard'],
+      ['Golfe', 'Minigolfe'],
+      ['Râguebi', 'Futebol americano'],
+      ['Boxe', 'Luta livre'],
+      ['Ginástica', 'Ioga'],
+      ['Corrida', 'Maratona'],
+      ['Esgrima', 'Tiro com arco'],
+      ['Voleibol', 'Padel'],
+      ['Hóquei em patins', 'Hóquei em campo'],
+      ['Remo', 'Canoagem'],
+      ['Escalada', 'Montanhismo'],
+      ['Triatlo', 'Pentatlo'],
+      ['Xadrez', 'Damas'],
+      ['Karaté', 'Judo']
+    ]),
+    cat('filmes-series', 'Filmes e séries', [
+      ['Harry Potter', 'Senhor dos Anéis'],
+      ['Star Wars', 'Star Trek'],
+      ['Batman', 'Super-Homem'],
+      ['Os Simpsons', 'Family Guy'],
+      ['Game of Thrones', 'The Witcher'],
+      ['Jurassic Park', 'King Kong'],
+      ['Titanic', 'Pearl Harbor'],
+      ['Toy Story', 'Madagáscar'],
+      ['Dragon Ball', 'Naruto'],
+      ['Bambi', 'Rei Leão'],
+      ['Frozen', 'Moana'],
+      ['Rambo', 'Terminator'],
+      ['Morangos com Açúcar', 'Vizinhos'],
+      ['Os Verdes Anos', 'Aquele Querido Mês de Agosto'],
+      ['Cidade de Deus', 'Tropa de Elite'],
+      ['Pantera Cor-de-Rosa', 'Tom e Jerry'],
+      ['Sherlock', 'Columbo'],
+      ['A Casa de Papel', 'Breaking Bad'],
+      ['Friends', 'How I Met Your Mother'],
+      ['Shrek', 'Kung Fu Panda']
+    ])
+  ];
+
+  function numImpostores(n) {
+    if (!Number.isInteger(n) || n < MIN_JOGADORES || n > MAX_JOGADORES) {
+      throw new RangeError('O jogo aceita de 3 a 15 jogadores.');
+    }
+    return n <= 7 ? 1 : 2;
+  }
+
+  function validarNome(nome, existentes) {
+    var n = String(nome === null || nome === undefined ? '' : nome).trim();
+    if (!n) return 'Escreve um nome.';
+    if (n.length > MAX_NOME) return 'O nome pode ter no máximo 20 caracteres.';
+    var k = n.toLowerCase();
+    var lista = existentes || [];
+    if (lista.some(function (e) { return String(e).trim().toLowerCase() === k; })) return 'Esse nome já está na lista.';
+    if (lista.length >= MAX_JOGADORES) return 'No máximo 15 jogadores.';
+    return null;
+  }
+
+  function validarNomes(lista) {
+    var erros = [];
+    var nomes = [];
+    var vistos = new Set();
+    if (!Array.isArray(lista)) return { ok: false, erros: ['Lista de jogadores inválida.'], nomes: [] };
+    lista.forEach(function (raw) {
+      var n = String(raw === null || raw === undefined ? '' : raw).trim();
+      if (!n) { erros.push('Há um nome vazio.'); return; }
+      if (n.length > MAX_NOME) erros.push('"' + n + '" tem mais de 20 caracteres.');
+      var k = n.toLowerCase();
+      if (vistos.has(k)) erros.push('"' + n + '" está repetido.');
+      vistos.add(k);
+      nomes.push(n);
+    });
+    if (nomes.length < MIN_JOGADORES) erros.push('São precisos pelo menos 3 jogadores.');
+    if (lista.length > MAX_JOGADORES) erros.push('No máximo 15 jogadores.');
+    return { ok: erros.length === 0, erros: erros, nomes: nomes };
+  }
+
+  function validarCategoria(entrada) {
+    var erros = [];
+    var nome = String(entrada && entrada.nome !== undefined && entrada.nome !== null ? entrada.nome : '').trim();
+    if (!nome) erros.push('Dá um nome à categoria.');
+    else if (nome.length > MAX_TEXTO) erros.push('O nome da categoria pode ter no máximo 30 caracteres.');
+    var lista = Array.isArray(entrada && entrada.pares) ? entrada.pares : [];
+    var limpos = [];
+    var vistos = new Set();
+    lista.forEach(function (p, i) {
+      var a = String(p && p.a !== undefined && p.a !== null ? p.a : '').trim();
+      var b = String(p && p.b !== undefined && p.b !== null ? p.b : '').trim();
+      if (!a || !b) { erros.push('O par ' + (i + 1) + ' tem uma palavra em falta.'); return; }
+      if (a.length > MAX_TEXTO || b.length > MAX_TEXTO) erros.push('As palavras do par ' + (i + 1) + ' podem ter no máximo 30 caracteres.');
+      if (a.toLowerCase() === b.toLowerCase()) { erros.push('O par ' + (i + 1) + ' tem duas palavras iguais.'); }
+      var chave = [a.toLowerCase(), b.toLowerCase()].sort().join('|');
+      if (vistos.has(chave)) erros.push('O par ' + (i + 1) + ' está repetido.');
+      vistos.add(chave);
+      limpos.push({ a: a, b: b });
+    });
+    if (lista.length < MIN_PARES) erros.push('Precisas de pelo menos 3 pares.');
+    return {
+      ok: erros.length === 0,
+      erros: erros,
+      categoria: { nome: nome, pares: limpos }
+    };
+  }
+
+  function aleatorioCripto(max) {
+    if (!Number.isInteger(max) || max < 1) throw new RangeError('Limite aleatório inválido.');
+    var cripto = raiz.crypto;
+    if (!cripto || typeof cripto.getRandomValues !== 'function') throw new Error('Sem gerador aleatório seguro.');
+    var intervalo = 4294967296;
+    var limite = intervalo - (intervalo % max);
+    var buf = new Uint32Array(1);
+    for (;;) {
+      cripto.getRandomValues(buf);
+      if (buf[0] < limite) return buf[0] % max;
+    }
+  }
+
+  function baralhar(lista, aleatorio) {
+    var rng = aleatorio || aleatorioCripto;
+    var a = lista.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = rng(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function criarPool(categorias, escolha) {
+    var lista = escolha === 'aleatoria' ? categorias : categorias.filter(function (c) { return c.id === escolha; });
+    var pool = [];
+    lista.forEach(function (c) {
+      c.pares.forEach(function (p) {
+        pool.push({ chave: c.id + '|' + p.a + '|' + p.b, categoriaId: c.id, categoriaNome: c.nome, a: p.a, b: p.b });
+      });
+    });
+    if (!pool.length) throw new Error('Esta categoria não tem pares.');
+    return pool;
+  }
+
+  function escolherPar(pool, usados, aleatorio) {
+    if (!pool.length) throw new Error('Sem pares para sortear.');
+    var feitos = new Set(usados || []);
+    var disponiveis = pool.filter(function (p) { return !feitos.has(p.chave); });
+    var novosUsados = (usados || []).slice();
+    if (!disponiveis.length) {
+      var doPool = new Set(pool.map(function (p) { return p.chave; }));
+      novosUsados = novosUsados.filter(function (k) { return !doPool.has(k); });
+      disponiveis = pool;
+    }
+    var par = disponiveis[aleatorio(disponiveis.length)];
+    novosUsados.push(par.chave);
+    return { par: par, usados: novosUsados };
+  }
+
+  function sortearPartida(opts) {
+    var jogadores = opts.jogadores;
+    var rng = opts.aleatorio || aleatorioCripto;
+    var N = numImpostores(jogadores.length);
+    var escolhido = escolherPar(opts.pool, opts.usados || [], rng);
+    var par = escolhido.par;
+    var inverter = rng(2) === 1;
+    var sorteados = baralhar(jogadores, rng).slice(0, N);
+    var impostores = jogadores.filter(function (j) { return sorteados.indexOf(j) !== -1; });
+    return {
+      impostores: impostores,
+      palavraGrupo: inverter ? par.b : par.a,
+      palavraImpostor: inverter ? par.a : par.b,
+      categoriaId: par.categoriaId,
+      categoriaNome: par.categoriaNome,
+      chavePar: par.chave,
+      usados: escolhido.usados,
+      ordemFala: baralhar(jogadores, rng)
+    };
+  }
+
+  function lerVoto(votos, j) {
+    return Object.prototype.hasOwnProperty.call(votos, j) ? votos[j] : undefined;
+  }
+
+  function validarVotos1(jogadores, N, votos) {
+    var erros = [];
+    jogadores.forEach(function (j) {
+      var es = lerVoto(votos, j);
+      if (!Array.isArray(es)) { erros.push(j + ' ainda não votou.'); return; }
+      if (es.length !== N) erros.push(j + ' tem de escolher ' + N + (N === 1 ? ' suspeito.' : ' suspeitos diferentes.'));
+      if (new Set(es).size !== es.length) erros.push(j + ' repetiu um suspeito.');
+      es.forEach(function (x) {
+        if (jogadores.indexOf(x) === -1) erros.push('Voto em nome desconhecido: ' + x + '.');
+        else if (x === j) erros.push(j + ' não pode votar em si próprio.');
+      });
+    });
+    return erros;
+  }
+
+  function validarVotos2(jogadores, candidatos, faltam, votos) {
+    var erros = [];
+    jogadores.forEach(function (j) {
+      var es = lerVoto(votos, j);
+      var possiveis = candidatos.filter(function (c) { return c !== j; });
+      var esperado = Math.min(faltam, possiveis.length);
+      if (!Array.isArray(es)) { erros.push(j + ' ainda não votou na segunda volta.'); return; }
+      if (es.length !== esperado) erros.push(j + ' tem de escolher ' + esperado + ' na segunda volta.');
+      if (new Set(es).size !== es.length) erros.push(j + ' repetiu um nome na segunda volta.');
+      es.forEach(function (x) {
+        if (possiveis.indexOf(x) === -1) erros.push('Voto inválido na segunda volta: ' + x + '.');
+      });
+    });
+    return erros;
+  }
+
+  function contagem(candidatos, votos) {
+    var c = Object.create(null);
+    candidatos.forEach(function (x) { c[x] = 0; });
+    Object.keys(votos).forEach(function (v) {
+      var es = votos[v];
+      if (Array.isArray(es)) es.forEach(function (x) { if (x in c) c[x] += 1; });
+    });
+    return c;
+  }
+
+  function selecionarTopo(candidatos, c, vagas) {
+    var ordenados = candidatos.slice().sort(function (a, b) {
+      return (c[b] - c[a]) || (candidatos.indexOf(a) - candidatos.indexOf(b));
+    });
+    if (vagas >= ordenados.length) {
+      return { empate: false, escolhidos: ordenados, acima: [], empatados: [] };
+    }
+    var v = c[ordenados[vagas - 1]];
+    var acima = ordenados.filter(function (x) { return c[x] > v; });
+    var empatados = ordenados.filter(function (x) { return c[x] === v; });
+    if (acima.length + empatados.length > vagas) {
+      return { empate: true, escolhidos: [], acima: acima, empatados: empatados };
+    }
+    return { empate: false, escolhidos: ordenados.slice(0, vagas), acima: acima, empatados: empatados };
+  }
+
+  function veredicto(base, impostores, acusados) {
+    var ganhou = acusados.every(function (a) { return impostores.indexOf(a) !== -1; });
+    return Object.assign(base, {
+      estado: 'final',
+      acusados: acusados,
+      ganhador: ganhou ? 'grupo' : 'impostores',
+      motivo: ganhou ? 'todos-apanhados' : 'inocente-acusado'
+    });
+  }
+
+  function apurar(opts) {
+    var jogadores = opts.jogadores;
+    var impostores = opts.impostores;
+    if (!Array.isArray(jogadores) || !Array.isArray(impostores) || impostores.length === 0) {
+      throw new Error('Dados da partida em falta.');
+    }
+    var N = impostores.length;
+    var votos1 = opts.votos1 || Object.create(null);
+    var e1 = validarVotos1(jogadores, N, votos1);
+    if (e1.length) throw new Error(e1[0]);
+    var c1 = contagem(jogadores, votos1);
+    var r1 = selecionarTopo(jogadores, c1, N);
+    var base = {
+      contagem1: c1,
+      impostores: jogadores.filter(function (j) { return impostores.indexOf(j) !== -1; })
+    };
+    if (!r1.empate) return veredicto(base, impostores, r1.escolhidos);
+
+    var faltam = N - r1.acima.length;
+    if (opts.votos2 === undefined || opts.votos2 === null) {
+      return {
+        estado: 'segundaVolta',
+        contagem1: c1,
+        impostores: base.impostores,
+        acusadosCertos: r1.acima,
+        empatados: r1.empatados,
+        faltam: faltam
+      };
+    }
+    var e2 = validarVotos2(jogadores, r1.empatados, faltam, opts.votos2);
+    if (e2.length) throw new Error(e2[0]);
+    var c2 = contagem(r1.empatados, opts.votos2);
+    var r2 = selecionarTopo(r1.empatados, c2, faltam);
+    var extra = { contagem2: c2, empatados: r1.empatados, faltam: faltam, acusadosCertos: r1.acima };
+    if (r2.empate) {
+      return Object.assign(base, extra, {
+        estado: 'final',
+        acusados: null,
+        ganhador: 'impostores',
+        motivo: 'empate-segunda-volta'
+      });
+    }
+    return veredicto(Object.assign(base, extra), impostores, r1.acima.concat(r2.escolhidos));
+  }
+
+  raiz.Logica = {
+    MIN_JOGADORES: MIN_JOGADORES,
+    MAX_JOGADORES: MAX_JOGADORES,
+    MAX_NOME: MAX_NOME,
+    MIN_PARES: MIN_PARES,
+    CATEGORIAS_INCLUIDAS: CATEGORIAS_INCLUIDAS,
+    numImpostores: numImpostores,
+    validarNome: validarNome,
+    validarNomes: validarNomes,
+    validarCategoria: validarCategoria,
+    aleatorioCripto: aleatorioCripto,
+    baralhar: baralhar,
+    criarPool: criarPool,
+    escolherPar: escolherPar,
+    sortearPartida: sortearPartida,
+    validarVotos1: validarVotos1,
+    validarVotos2: validarVotos2,
+    contagem: contagem,
+    selecionarTopo: selecionarTopo,
+    apurar: apurar
+  };
+})(globalThis);
+</script>
+
+<script id="interface">
+(function () {
+  'use strict';
+
+  var L = globalThis.Logica;
+  var CHAVES = {
+    jogadores: 'jogoImpostor.jogadores',
+    categorias: 'jogoImpostor.categorias',
+    usados: 'jogoImpostor.usados',
+    escolha: 'jogoImpostor.escolha'
+  };
+  var app = document.getElementById('app');
+  // Atraso antes de ativar o botão principal dos ecrãs passar, palavra e votar-passe (evita duplo toque).
+  var ATRASO_BOTAO_MS = 700;
+  var temporizadorBotao = null;
+
+  var S = {
+    ecra: 'inicio',
+    jogadores: [],
+    categorias: [],
+    escolha: 'aleatoria',
+    usados: [],
+    nomeTexto: '',
+    erro: '',
+    aviso: '',
+    apagarId: null,
+    editandoId: null,
+    rascunho: null,
+    partida: null,
+    indice: 0,
+    votacao: null,
+    resultado: null,
+    focar: null,
+    focarOpcao: null
+  };
+
+  function lerChave(chave, defeito) {
+    try {
+      var v = globalThis.localStorage.getItem(chave);
+      return v === null ? defeito : JSON.parse(v);
+    } catch (e) {
+      return defeito;
+    }
+  }
+
+  function gravarChave(chave, valor) {
+    try {
+      globalThis.localStorage.setItem(chave, JSON.stringify(valor));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function el(tag, attrs, filhos) {
+    var n = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === false || v === null || v === undefined) return;
+        if (k === 'texto') { n.textContent = v; return; }
+        if (k.indexOf('on') === 0) { n.addEventListener(k.slice(2), v); return; }
+        if (k === 'classe') { n.className = v; return; }
+        if (v === true) { n.setAttribute(k, ''); return; }
+        n.setAttribute(k, String(v));
+      });
+    }
+    (filhos || []).forEach(function (f) {
+      if (f === null || f === undefined || f === false) return;
+      n.appendChild(typeof f === 'string' ? document.createTextNode(f) : f);
+    });
+    return n;
+  }
+
+  function btn(texto, fn, classe, extra) {
+    var attrs = { type: 'button', onclick: fn };
+    if (classe) attrs.classe = classe;
+    if (extra) Object.keys(extra).forEach(function (k) { attrs[k] = extra[k]; });
+    return el('button', attrs, [texto]);
+  }
+
+  function titulo(texto) {
+    return el('h1', { tabindex: '-1' }, [texto]);
+  }
+
+  function erroEl() {
+    return S.erro ? el('p', { id: 'erro', classe: 'erro', role: 'alert' }, [S.erro]) : null;
+  }
+
+  function avisoEl() {
+    return S.aviso ? el('p', { classe: 'aviso', role: 'status' }, [S.aviso]) : null;
+  }
+
+  function todasCategorias() {
+    return L.CATEGORIAS_INCLUIDAS.concat(S.categorias);
+  }
+
+  function escolhaValida() {
+    if (S.escolha === 'aleatoria') return true;
+    return todasCategorias().some(function (c) { return c.id === S.escolha; });
+  }
+
+  function sanearCategorias(x) {
+    if (!Array.isArray(x)) return [];
+    return x.filter(function (c) {
+      return c && typeof c.id === 'string'
+        && !L.CATEGORIAS_INCLUIDAS.some(function (b) { return b.id === c.id; })
+        && L.validarCategoria({ nome: c.nome, pares: c.pares }).ok;
+    }).map(function (c) {
+      var v = L.validarCategoria({ nome: c.nome, pares: c.pares });
+      return { id: c.id, nome: v.categoria.nome, pares: v.categoria.pares };
+    });
+  }
+
+  function carregar() {
+    var js = lerChave(CHAVES.jogadores, []);
+    var v = L.validarNomes(Array.isArray(js) ? js : []);
+    S.jogadores = v.ok ? v.nomes : [];
+    S.categorias = sanearCategorias(lerChave(CHAVES.categorias, []));
+    var esc = lerChave(CHAVES.escolha, 'aleatoria');
+    S.escolha = typeof esc === 'string' ? esc : 'aleatoria';
+    var us = lerChave(CHAVES.usados, []);
+    S.usados = Array.isArray(us) ? us.filter(function (x) { return typeof x === 'string'; }) : [];
+  }
+
+  function ir(ecra, aviso) {
+    S.ecra = ecra;
+    S.erro = '';
+    S.aviso = aviso || '';
+    S.focar = 'h1';
+    render();
+  }
+
+  function render() {
+    var conteudo;
+    switch (S.ecra) {
+      case 'inicio': conteudo = ecraInicio(); break;
+      case 'categoria': conteudo = ecraCategoria(); break;
+      case 'passar': conteudo = ecraPassar(); break;
+      case 'palavra': conteudo = ecraPalavra(); break;
+      case 'dicas': conteudo = ecraDicas(); break;
+      case 'votar-passe': conteudo = ecraVotarPasse(); break;
+      case 'votar': conteudo = ecraVotar(); break;
+      case 'resultado': conteudo = ecraResultado(); break;
+      default:
+        S.ecra = 'inicio';
+        conteudo = ecraInicio();
+    }
+    app.replaceChildren(conteudo);
+    if (temporizadorBotao) {
+      clearTimeout(temporizadorBotao);
+      temporizadorBotao = null;
+    }
+    var principal = app.querySelector('[data-atraso]');
+    if (principal) {
+      temporizadorBotao = setTimeout(function () {
+        temporizadorBotao = null;
+        principal.disabled = false;
+      }, ATRASO_BOTAO_MS);
+    }
+    if (S.focar) {
+      var alvo = app.querySelector(S.focar);
+      S.focar = null;
+      if (alvo) alvo.focus();
+    }
+    if (S.focarOpcao !== null) {
+      var opcoes = app.querySelectorAll('.opcao');
+      var idx = S.focarOpcao;
+      S.focarOpcao = null;
+      if (opcoes[idx]) opcoes[idx].focus();
+    }
+  }
+
+  /* ---------- Início ---------- */
+
+  function opcoesCategoria() {
+    var lista = [el('option', { value: 'aleatoria', selected: S.escolha === 'aleatoria' }, ['Aleatória'])];
+    todasCategorias().forEach(function (c) {
+      lista.push(el('option', { value: c.id, selected: S.escolha === c.id }, [c.nome]));
+    });
+    return lista;
+  }
+
+  function adicionarJogador(valor) {
+    var erro = L.validarNome(valor, S.jogadores);
+    S.aviso = '';
+    if (erro) {
+      S.erro = erro;
+      S.nomeTexto = String(valor);
+    } else {
+      S.jogadores.push(String(valor).trim());
+      S.erro = '';
+      S.nomeTexto = '';
+      gravarChave(CHAVES.jogadores, S.jogadores);
+    }
+    S.focar = '#nome-jogador';
+    render();
+  }
+
+  function removerJogador(i) {
+    S.jogadores.splice(i, 1);
+    S.erro = '';
+    S.aviso = '';
+    gravarChave(CHAVES.jogadores, S.jogadores);
+    S.focar = '#nome-jogador';
+    render();
+  }
+
+  function apagarCategoria(id) {
+    S.categorias = S.categorias.filter(function (c) { return c.id !== id; });
+    if (S.escolha === id) {
+      S.escolha = 'aleatoria';
+      gravarChave(CHAVES.escolha, S.escolha);
+    }
+    var ok = gravarChave(CHAVES.categorias, S.categorias);
+    ir('inicio', ok ? 'Categoria apagada.' : 'Categoria apagada só nesta página: o navegador não deixou gravar.');
+  }
+
+  function ecraInicio() {
+    var n = S.jogadores.length;
+    if (!escolhaValida()) S.escolha = 'aleatoria';
+
+    var campoNome = el('input', {
+      id: 'nome-jogador',
+      type: 'text',
+      autocomplete: 'off',
+      value: S.nomeTexto,
+      'aria-describedby': 'ajuda-jogadores'
+    });
+    var form = el('form', {
+      id: 'form-jogador',
+      onsubmit: function (ev) { ev.preventDefault(); adicionarJogador(campoNome.value); }
+    }, [
+      el('label', { 'for': 'nome-jogador' }, ['Nome do jogador']),
+      el('div', { classe: 'linha' }, [
+        campoNome,
+        btn('Adicionar', null, null, { type: 'submit', disabled: n >= L.MAX_JOGADORES })
+      ])
+    ]);
+
+    var listaJogadores = n
+      ? el('ol', { classe: 'lista', 'aria-label': 'Jogadores' }, S.jogadores.map(function (nome, i) {
+          return el('li', {}, [
+            el('span', { classe: 'nome' }, [nome]),
+            btn('Remover', function () { removerJogador(i); }, 'secundario', { 'aria-label': 'Remover ' + nome })
+          ]);
+        }))
+      : el('p', { classe: 'ajuda' }, ['Ainda não há jogadores.']);
+
+    var textoContagem = n < L.MIN_JOGADORES
+      ? 'Tens ' + n + ' de 3 a 15. Faltam ' + (L.MIN_JOGADORES - n) + '.'
+      : 'Tens ' + n + ' jogadores (3 a 15).';
+
+    var cartaoJogadores = el('section', { classe: 'cartao', 'aria-labelledby': 'h-jogadores' }, [
+      el('h2', { id: 'h-jogadores' }, ['Jogadores']),
+      form,
+      listaJogadores,
+      el('p', { id: 'ajuda-jogadores', classe: 'ajuda' }, [textoContagem])
+    ]);
+
+    var select = el('select', {
+      id: 'categoria',
+      onchange: function (ev) {
+        S.escolha = ev.target.value;
+        gravarChave(CHAVES.escolha, S.escolha);
+      }
+    }, opcoesCategoria());
+
+    var textoImpostores = n >= L.MIN_JOGADORES
+      ? 'Impostores nesta partida: ' + L.numImpostores(n) + '.'
+      : 'Com 3 ou mais jogadores ficas a saber quantos impostores há.';
+
+    var cartaoCategoria = el('section', { classe: 'cartao' }, [
+      el('h2', {}, ['Categoria']),
+      el('div', { classe: 'campos' }, [el('label', { 'for': 'categoria' }, ['Categoria']), select]),
+      el('p', { classe: 'ajuda' }, [textoImpostores])
+    ]);
+
+    var cartaoMinhas = null;
+    if (S.categorias.length) {
+      var itens = S.categorias.map(function (c) {
+        var item = el('li', { classe: 'lista-cat' }, [
+          el('div', { classe: 'info' }, [
+            el('span', { classe: 'nome' }, [c.nome]),
+            el('span', { classe: 'ajuda' }, [c.pares.length + ' pares'])
+          ]),
+          el('div', { classe: 'acoes' }, [
+            btn('Editar', function () { abrirCategoria(c.id); }, 'secundario', { 'aria-label': 'Editar ' + c.nome }),
+            btn('Apagar', function () { S.apagarId = c.id; render(); }, 'secundario', { 'aria-label': 'Apagar ' + c.nome })
+          ])
+        ]);
+        if (S.apagarId === c.id) {
+          item.appendChild(el('div', { classe: 'confirmar', role: 'group', 'aria-label': 'Confirmar apagar' }, [
+            el('p', {}, ['Apagar a categoria «' + c.nome + '»? Não se pode desfazer.']),
+            el('div', { classe: 'acoes' }, [
+              btn('Sim, apagar', function () { apagarCategoria(c.id); }, 'perigo'),
+              btn('Cancelar', function () { S.apagarId = null; render(); }, 'secundario')
+            ])
+          ]));
+        }
+        return item;
+      });
+      cartaoMinhas = el('section', { classe: 'cartao', 'aria-labelledby': 'h-minhas' }, [
+        el('h2', { id: 'h-minhas' }, ['As minhas categorias']),
+        el('ul', { classe: 'lista' }, itens)
+      ]);
+    }
+
+    return el('div', { classe: 'pagina', 'data-ecra': 'inicio' }, [
+      el('span', { classe: 'marca' }, ['Jogo de festa']),
+      titulo('Jogo do Impostor'),
+      avisoEl(),
+      erroEl(),
+      cartaoJogadores,
+      cartaoCategoria,
+      cartaoMinhas,
+      btn('Começar jogo', comecarJogo),
+      btn('Criar categoria', function () { abrirCategoria(null); }, 'secundario')
+    ]);
+  }
+
+  function comecarJogo() {
+    S.erro = '';
+    S.aviso = '';
+    var v = L.validarNomes(S.jogadores);
+    if (!v.ok) {
+      S.erro = v.erros.join(' ');
+      return render();
+    }
+    try {
+      iniciarPartida();
+    } catch (e) {
+      S.erro = 'Não foi possível sortear a partida. ' + e.message;
+      render();
+    }
+  }
+
+  function iniciarPartida() {
+    var p = L.sortearPartida({
+      jogadores: S.jogadores.slice(),
+      pool: L.criarPool(todasCategorias(), S.escolha),
+      usados: S.usados
+    });
+    S.usados = p.usados;
+    gravarChave(CHAVES.usados, S.usados);
+    S.partida = p;
+    S.indice = 0;
+    S.votacao = null;
+    S.resultado = null;
+    ir('passar');
+  }
+
+  /* ---------- Categoria ---------- */
+
+  function abrirCategoria(id) {
+    S.apagarId = null;
+    if (id) {
+      var c = S.categorias.filter(function (x) { return x.id === id; })[0];
+      if (!c) return render();
+      S.rascunho = { nome: c.nome, pares: c.pares.map(function (p) { return { a: p.a, b: p.b }; }) };
+      S.editandoId = id;
+    } else {
+      S.rascunho = { nome: '', pares: [{ a: '', b: '' }, { a: '', b: '' }, { a: '', b: '' }] };
+      S.editandoId = null;
+    }
+    ir('categoria');
+  }
+
+  function ecraCategoria() {
+    var r = S.rascunho;
+    var campoNome = el('input', {
+      id: 'cat-nome',
+      type: 'text',
+      autocomplete: 'off',
+      value: r.nome,
+      oninput: function (ev) { r.nome = ev.target.value; }
+    });
+    var pares = r.pares.map(function (p, i) {
+      var idA = 'par-' + i + '-a';
+      var idB = 'par-' + i + '-b';
+      return el('fieldset', { classe: 'par' }, [
+        el('legend', {}, ['Par ' + (i + 1)]),
+        el('div', { classe: 'campos' }, [
+          el('label', { 'for': idA }, ['Palavra']),
+          el('input', { id: idA, type: 'text', autocomplete: 'off', value: p.a, oninput: function (ev) { p.a = ev.target.value; } })
+        ]),
+        el('div', { classe: 'campos' }, [
+          el('label', { 'for': idB }, ['Palavra parecida']),
+          el('input', { id: idB, type: 'text', autocomplete: 'off', value: p.b, oninput: function (ev) { p.b = ev.target.value; } })
+        ]),
+        btn('Remover este par', function () { r.pares.splice(i, 1); render(); }, 'secundario')
+      ]);
+    });
+
+    return el('div', { classe: 'pagina', 'data-ecra': 'categoria' }, [
+      titulo(S.editandoId ? 'Editar categoria' : 'Nova categoria'),
+      el('section', { classe: 'cartao' }, [
+        el('div', { classe: 'campos' }, [el('label', { 'for': 'cat-nome' }, ['Nome da categoria']), campoNome]),
+        el('p', { classe: 'ajuda' }, ['O grupo recebe uma das palavras e o impostor a outra. O jogo sorteia qual.']),
+        el('p', { classe: 'ajuda' }, ['Mínimo de 3 pares. As duas palavras de cada par têm de ser diferentes.']),
+        erroEl()
+      ]),
+      el('div', { classe: 'pagina' }, pares),
+      btn('Adicionar par', function () {
+        r.pares.push({ a: '', b: '' });
+        S.erro = '';
+        S.focar = '#par-' + (r.pares.length - 1) + '-a';
+        render();
+      }, 'secundario'),
+      btn('Guardar categoria', guardarCategoria),
+      btn('Cancelar', function () { S.rascunho = null; S.editandoId = null; ir('inicio'); }, 'secundario')
+    ]);
+  }
+
+  function guardarCategoria() {
+    var v = L.validarCategoria({ nome: S.rascunho.nome, pares: S.rascunho.pares });
+    if (!v.ok) {
+      S.erro = v.erros.join(' ');
+      return render();
+    }
+    var id = S.editandoId;
+    if (id) {
+      S.categorias = S.categorias.map(function (c) {
+        return c.id === id ? { id: id, nome: v.categoria.nome, pares: v.categoria.pares } : c;
+      });
+    } else {
+      id = 'u-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e9).toString(36);
+      S.categorias.push({ id: id, nome: v.categoria.nome, pares: v.categoria.pares });
+      S.escolha = id;
+      gravarChave(CHAVES.escolha, S.escolha);
+    }
+    var ok = gravarChave(CHAVES.categorias, S.categorias);
+    S.rascunho = null;
+    S.editandoId = null;
+    ir('inicio', ok
+      ? 'Categoria guardada.'
+      : 'Categoria guardada só nesta página: o navegador não deixou gravar.');
+  }
+
+  /* ---------- Passar e palavra ---------- */
+
+  function ecraPassar() {
+    var n = S.jogadores.length;
+    var nome = S.jogadores[S.indice];
+    return el('div', { classe: 'pagina', 'data-ecra': 'passar' }, [
+      titulo('Passe o telemóvel à próxima pessoa'),
+      el('section', { classe: 'cartao centro' }, [
+        el('p', { classe: 'rotulo' }, ['Pessoa ' + (S.indice + 1) + ' de ' + n]),
+        el('p', { classe: 'nome-grande' }, [nome]),
+        btn('Descobrir a palavra', function () { ir('palavra'); }, null, { disabled: true, 'data-atraso': 'sim' })
+      ])
+    ]);
+  }
+
+  function palavraDaVez() {
+    var nome = S.jogadores[S.indice];
+    return S.partida.impostores.indexOf(nome) !== -1 ? S.partida.palavraImpostor : S.partida.palavraGrupo;
+  }
+
+  function ecraPalavra() {
+    return el('div', { classe: 'pagina', 'data-ecra': 'palavra' }, [
+      titulo('A tua palavra'),
+      el('section', { classe: 'cartao centro' }, [
+        el('p', { classe: 'rotulo' }, ['Categoria: ' + S.partida.categoriaNome]),
+        el('p', { classe: 'palavra', 'data-testid': 'palavra' }, [palavraDaVez()]),
+        el('p', { classe: 'ajuda' }, ['Confirma que mais ninguém está a ver o ecrã.']),
+        btn('Já vi, esconder', avancarPalavra, null, { disabled: true, 'data-atraso': 'sim' })
+      ])
+    ]);
+  }
+
+  function avancarPalavra() {
+    S.indice += 1;
+    if (S.indice >= S.jogadores.length) {
+      S.indice = 0;
+      ir('dicas');
+    } else {
+      ir('passar');
+    }
+  }
+
+  /* ---------- Dicas ---------- */
+
+  function ecraDicas() {
+    return el('div', { classe: 'pagina', 'data-ecra': 'dicas' }, [
+      titulo('Dicas'),
+      el('section', { classe: 'cartao' }, [
+        el('p', {}, ['Cada pessoa diz uma dica, sem dizer a palavra.']),
+        el('p', { classe: 'ajuda' }, ['Ordem de fala:']),
+        el('ol', { classe: 'lista ordem' }, S.partida.ordemFala.map(function (nome) {
+          return el('li', {}, [el('span', { classe: 'nome' }, [nome])]);
+        }))
+      ]),
+      btn('Nova ronda de dicas', function () {
+        S.partida.ordemFala = L.baralhar(S.jogadores);
+        render();
+      }, 'secundario'),
+      btn('Ir para a votação', iniciarVotacao)
+    ]);
+  }
+
+  /* ---------- Votação ---------- */
+
+  function iniciarVotacao() {
+    S.votacao = {
+      fase: 1,
+      indice: 0,
+      votos1: Object.create(null),
+      votos2: Object.create(null),
+      candidatos: S.jogadores.slice(),
+      faltam: 0,
+      escolhidos: []
+    };
+    ir('votar-passe');
+  }
+
+  function opcoesVoto(votante) {
+    return S.votacao.candidatos.filter(function (c) { return c !== votante; });
+  }
+
+  function quantosVotos() {
+    var v = S.votacao;
+    var votante = S.jogadores[v.indice];
+    var base = v.fase === 1 ? S.partida.impostores.length : v.faltam;
+    return Math.min(base, opcoesVoto(votante).length);
+  }
+
+  function ecraVotarPasse() {
+    var v = S.votacao;
+    var nome = S.jogadores[v.indice];
+    return el('div', { classe: 'pagina', 'data-ecra': 'votar-passe' }, [
+      titulo(v.fase === 1 ? 'Votação' : 'Segunda volta'),
+      el('section', { classe: 'cartao centro' }, [
+        el('p', { classe: 'rotulo' }, ['Pessoa ' + (v.indice + 1) + ' de ' + S.jogadores.length]),
+        el('p', { classe: 'instrucao' }, ['Passe o telemóvel à próxima pessoa']),
+        el('p', { classe: 'nome-grande' }, [nome]),
+        v.fase === 2 ? el('p', { classe: 'ajuda' }, ['Desempate entre: ' + v.candidatos.join(', ') + '.']) : null,
+        btn('Votar', function () {
+          v.escolhidos = [];
+          ir('votar');
+        }, null, { disabled: true, 'data-atraso': 'sim' })
+      ])
+    ]);
+  }
+
+  function ecraVotar() {
+    var v = S.votacao;
+    var votante = S.jogadores[v.indice];
+    var q = quantosVotos();
+    var opcoes = opcoesVoto(votante);
+    return el('div', { classe: 'pagina', 'data-ecra': 'votar', 'data-quantos': String(q) }, [
+      titulo(v.fase === 1 ? 'Votação' : 'Segunda volta'),
+      el('section', { classe: 'cartao' }, [
+        el('p', {}, [
+          'Votas tu, ',
+          el('strong', {}, [votante]),
+          '. Escolhe ' + q + (q === 1 ? ' suspeito.' : ' suspeitos diferentes.')
+        ]),
+        el('p', { classe: 'ajuda' }, [v.fase === 1
+          ? 'Não podes votar em ti próprio.'
+          : 'Só podes escolher entre os empatados.']),
+        el('div', { classe: 'opcoes', role: 'group', 'aria-label': 'Suspeitos' }, opcoes.map(function (o, i) {
+          var marcado = v.escolhidos.indexOf(o) !== -1;
+          return el('button', {
+            type: 'button',
+            classe: 'opcao',
+            'aria-pressed': marcado ? 'true' : 'false',
+            'data-opcao': o,
+            onclick: function () { alternarVoto(o, q, i); }
+          }, [o]);
+        })),
+        el('p', { classe: 'contador', 'aria-live': 'polite' }, ['Escolheste ' + v.escolhidos.length + ' de ' + q + '.']),
+        erroEl()
+      ]),
+      btn('Confirmar voto', confirmarVoto, null, { disabled: v.escolhidos.length !== q })
+    ]);
+  }
+
+  function alternarVoto(o, q, i) {
+    var v = S.votacao;
+    var pos = v.escolhidos.indexOf(o);
+    if (pos !== -1) {
+      v.escolhidos.splice(pos, 1);
+      S.erro = '';
+    } else if (v.escolhidos.length < q) {
+      v.escolhidos.push(o);
+      S.erro = '';
+    } else {
+      S.erro = 'Já escolheste ' + q + '. Desmarca um para trocar.';
+    }
+    S.focarOpcao = i;
+    render();
+  }
+
+  function confirmarVoto() {
+    var v = S.votacao;
+    var votante = S.jogadores[v.indice];
+    if (v.escolhidos.length !== quantosVotos()) return;
+    if (v.fase === 1) v.votos1[votante] = v.escolhidos.slice();
+    else v.votos2[votante] = v.escolhidos.slice();
+    v.escolhidos = [];
+    v.indice += 1;
+    if (v.indice < S.jogadores.length) return ir('votar-passe');
+
+    v.indice = 0;
+    var res;
+    try {
+      res = L.apurar({
+        jogadores: S.jogadores.slice(),
+        impostores: S.partida.impostores.slice(),
+        votos1: v.votos1,
+        votos2: v.fase === 2 ? v.votos2 : undefined
+      });
+    } catch (e) {
+      S.erro = 'Algo correu mal na contagem: ' + e.message;
+      return render();
+    }
+    if (res.estado === 'segundaVolta') {
+      v.fase = 2;
+      v.candidatos = res.empatados.slice();
+      v.faltam = res.faltam;
+      v.votos2 = Object.create(null);
+      return ir('votar-passe');
+    }
+    S.resultado = res;
+    ir('resultado');
+  }
+
+  /* ---------- Resultado ---------- */
+
+  function textoMotivo(r) {
+    if (r.motivo === 'empate-segunda-volta') return 'A segunda volta voltou a empatar, por isso ganham os impostores.';
+    if (r.ganhador === 'grupo') return 'O grupo apanhou todos os impostores.';
+    return 'Acusaram alguém que não era impostor.';
+  }
+
+  function textoVotos(n) {
+    return n === 1 ? '1 voto' : n + ' votos';
+  }
+
+  function listaContagem(c, nomes) {
+    var ordenados = nomes.slice().sort(function (a, b) {
+      return (c[b] - c[a]) || (a < b ? -1 : a > b ? 1 : 0);
+    });
+    return el('ul', { classe: 'lista' }, ordenados.map(function (n) {
+      return el('li', {}, [
+        el('span', { classe: 'nome' }, [n]),
+        el('span', {}, [textoVotos(c[n])])
+      ]);
+    }));
+  }
+
+  function jogarOutraVez() {
+    S.resultado = null;
+    try {
+      iniciarPartida();
+    } catch (e) {
+      S.erro = 'Não foi possível sortear a partida. ' + e.message;
+      ir('inicio');
+    }
+  }
+
+  function ecraResultado() {
+    var r = S.resultado;
+    var p = S.partida;
+    var ganhou = r.ganhador === 'grupo';
+    var blocos = [
+      el('section', { classe: 'cartao resumo' }, [
+        el('p', {}, [el('strong', {}, ['Impostor(es): ']), r.impostores.join(' e ')]),
+        el('p', {}, [el('strong', {}, ['Palavra do grupo: ']), p.palavraGrupo]),
+        el('p', {}, [el('strong', {}, ['Palavra do impostor: ']), p.palavraImpostor]),
+        el('p', {}, [el('strong', {}, ['Categoria: ']), p.categoriaNome]),
+        el('p', {}, [el('strong', {}, ['Acusados: ']), r.acusados ? r.acusados.join(' e ') : 'ninguém (empate sem saída)'])
+      ]),
+      el('section', { classe: 'cartao' }, [
+        el('h2', {}, ['Contagem de votos']),
+        listaContagem(r.contagem1, S.jogadores)
+      ])
+    ];
+    if (r.contagem2) {
+      blocos.push(el('section', { classe: 'cartao' }, [
+        el('h2', {}, ['Segunda volta']),
+        listaContagem(r.contagem2, r.empatados)
+      ]));
+    }
+    return el('div', { classe: 'pagina', 'data-ecra': 'resultado' }, [
+      titulo('Resultado'),
+      el('p', { classe: 'vencedor' }, [ganhou ? 'Ganhou o grupo!' : 'Ganharam os impostores!']),
+      el('p', { classe: 'ajuda' }, [textoMotivo(r)])
+    ].concat(blocos, [
+      btn('Jogar outra vez', jogarOutraVez),
+      btn('Mudar jogadores ou categoria', function () {
+        S.partida = null;
+        S.resultado = null;
+        S.votacao = null;
+        ir('inicio');
+      }, 'secundario')
+    ]));
+  }
+
+  /* ---------- Arranque ---------- */
+
+  carregar();
+  window.addEventListener('pageshow', function (ev) {
+    if (ev.persisted) {
+      S.ecra = 'inicio';
+      S.partida = null;
+      S.votacao = null;
+      S.resultado = null;
+      S.rascunho = null;
+      S.erro = '';
+      render();
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

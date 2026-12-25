@@ -1,0 +1,19 @@
+{
+  "name": "jogo-do-impostor",
+  "version": "1.0.0",
+  "description": "Jogo do Impostor para um único telemóvel",
+  "main": "index.js",
+  "scripts": {
+    "test:logica": "node --test testes/logica.test.js",
+    "test:browser": "node --test testes/browser.test.js",
+    "test": "node --test testes/logica.test.js && node --test testes/browser.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
+  "private": true
+}
