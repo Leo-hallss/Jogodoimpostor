@@ -104,8 +104,8 @@ after(async () => {
 
 test('manifest é válido e tem os campos da app', () => {
   const m = lerManifest();
-  assert.equal(m.name, 'SuntierGames');
-  assert.equal(m.short_name, 'SuntierGames');
+  assert.equal(m.name, 'GatherPlay');
+  assert.equal(m.short_name, 'GatherPlay');
   assert.equal(m.lang, 'pt-PT');
   assert.equal(m.display, 'standalone');
   assert.equal(m.orientation, 'portrait');
@@ -150,7 +150,7 @@ test('index.html liga o manifest, o favicon e o apple-touch-icon (180)', () => {
 
 test('todos os ficheiros da lista do sw.js existem no disco', () => {
   const lista = listaPrecarga();
-  for (const caminho of ['index.html', 'manifest.webmanifest', 'app/menu.js', 'jogos/lista.js', 'jogos/impostor/index.html', 'jogos/impostor/passos.js']) {
+  for (const caminho of ['index.html', 'manifest.webmanifest', 'app/menu.js', 'jogos/lista.js', 'jogos/impostor/index.html', 'jogos/impostor/passos.js', 'jogos/espiao/index.html', 'jogos/espiao/jogo.js', 'jogos/espiao/logica.js', 'jogos/espiao/passos.js', 'jogos/espiao/estilo.css']) {
     assert.ok(lista.includes(caminho), `${caminho} tem de estar na lista do sw.js`);
   }
   for (const caminho of lista) {
@@ -199,7 +199,7 @@ test('abre o menu, Ver Jogos e o Impostor sem rede', async () => {
     const respostaMenu = await menu.goto(base);
     assert.equal(respostaMenu.status(), 200, 'o menu tem de abrir sem rede');
     assert.equal(await menu.locator('.tela.ativa').getAttribute('data-tela'), 'inicio');
-    assert.equal(await menu.locator('h1').first().textContent(), 'SuntierGames');
+    assert.equal(await menu.locator('h1').first().textContent(), 'GatherPlay');
 
     // 4. Ver Jogos, sem internet.
     await menu.getByRole('button', { name: 'Ver Jogos', exact: true }).click();
@@ -211,6 +211,11 @@ test('abre o menu, Ver Jogos e o Impostor sem rede', async () => {
     assert.equal(respostaImpostor.status(), 200, 'o Impostor tem de abrir sem rede');
     assert.match(await menu.title(), /Impostor/);
 
+    // 5b. Espião, nunca visitado nesta sessão: abre só porque está na pré-carga.
+    const respostaEspiao = await menu.goto(base + 'jogos/espiao/index.html');
+    assert.equal(respostaEspiao.status(), 200, 'o Espião tem de abrir sem rede');
+    assert.match(await menu.title(), /Espião/);
+
     // 6. Endereço terminado em "/" também abre sem rede.
     const respostaPasta = await menu.goto(base + 'jogos/impostor/');
     assert.equal(respostaPasta.status(), 200, 'um endereço terminado em "/" abre sem rede');
@@ -221,4 +226,28 @@ test('abre o menu, Ver Jogos e o Impostor sem rede', async () => {
     await contexto.close();
     if (!servidorFechado) await fechar(servidor);
   }
+});
+
+test('nenhum ficheiro visível ainda diz o nome antigo', () => {
+  const antigo = 'Suntier' + 'Games';
+  const extensoes = ['.html', '.js', '.css', '.md', '.webmanifest', '.json'];
+  function recolher(pasta) {
+    const saida = [];
+    for (const nome of fs.readdirSync(pasta)) {
+      const caminho = path.join(pasta, nome);
+      if (fs.statSync(caminho).isDirectory()) saida.push(...recolher(caminho));
+      else if (extensoes.includes(path.extname(nome))) saida.push(caminho);
+    }
+    return saida;
+  }
+  const ficheiros = [
+    path.join(RAIZ, 'index.html'),
+    path.join(RAIZ, 'LEIA-ME.md'),
+    path.join(RAIZ, 'manifest.webmanifest'),
+    path.join(RAIZ, 'sw.js'),
+    ...recolher(path.join(RAIZ, 'app')),
+    ...recolher(path.join(RAIZ, 'jogos'))
+  ];
+  const culpados = ficheiros.filter((f) => fs.readFileSync(f, 'utf8').includes(antigo));
+  assert.deepEqual(culpados.map((f) => path.relative(RAIZ, f)), []);
 });

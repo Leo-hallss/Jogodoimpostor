@@ -51,7 +51,7 @@ Filmes e séries
 
 # Próximo: app SuntierGames
 
-Estado: F1 concluída e conferida em 2026-12-26 (67 testes, 0 falhas). À espera do teste do utilizador antes de F2 (Espião) e F6 (publicar).
+Estado: F1 e F2 (Espião) concluídas, app chama-se GatherPlay. Publicada em https://leo-hallss.github.io/Jogodoimpostor/ (o Pages publica o ramo main). Próximo: F3 (Palavra Proibida).
 
 Decidido pelo utilizador:
 - App web por link, instalável e sem internet. Link em GitHub Pages (remoto já existe: Leo-hallss/Jogodoimpostor).
@@ -76,8 +76,9 @@ Decidido pelo utilizador:
 - [x] F1b. Impostor em `jogos/impostor/` com visual néon e explicação animada. Pronto quando: os testes antigos passam no novo caminho e a explicação tem teste próprio.
 - [x] F1c. Instalação e uso sem internet (manifest, sw.js, ícones). Pronto quando: um teste abre menu e Impostor com a rede desligada.
 - [x] F1d. Conferência: todos os testes, capturas vistas, LEIA-ME atualizado. Depois o utilizador testa.
-- [ ] F2 a F5. Espião, Palavra Proibida, Quem Sou Eu?, Máfia, um de cada vez.
-- [ ] F6. Publicar no GitHub Pages. O utilizador confirmou (2026-12-26) que o repositório pode ser público. Só publicar depois de ele testar a F1.
+- [x] F2. Espião (etapas em baixo).
+- [ ] F3 a F5. Palavra Proibida, Quem Sou Eu?, Máfia, um de cada vez.
+- [x] F6. GitHub Pages ativo a partir do `main`. Publicar = avançar `main` para o `suntiergames`.
 
 ## Contrato técnico (F1)
 
@@ -111,3 +112,37 @@ Ficheiros de F1b:
 - Depois de "Sair para o menu", o retroceder do telemóvel passa ainda pelo jogo antes de sair da app. Inofensivo, por melhorar.
 - Som, vibração e instalação num telemóvel real ainda não foram testados.
 - Ao mudar ficheiros da app, subir `VERSAO` em `sw.js`.
+
+## F2: Espião
+
+Etapas:
+- [x] F2a. `app/moldura.js` e `app/moldura.css` (barra, ajuda, saída, retroceder), usados pelo Impostor. Pronto quando: testes antigos passam e, depois de sair para o menu, retroceder não volta ao jogo.
+- [x] F2b. `jogos/espiao/logica.js` e `testes/espiao-logica.test.js`. Pronto quando: regras testadas.
+- [x] F2c. `jogos/espiao/` (index.html, jogo.js, passos.js, estilo.css) e `testes/espiao.test.js`; lista 'pronto', sw.js, package.json, LEIA-ME. Pronto quando: partidas completas passam no navegador.
+- [x] F2d. Mudar o nome visível da app de "SuntierGames" para "GatherPlay" (pedido em 2026-12-26: "juntem-se para jogar"), só depois de F2a e F2b acabarem, para não colidir. Inclui títulos, manifest, LEIA-ME, testes e ícone (o "S" passa a "G"). Manter `window.Suntier`, o prefixo `suntier.` do localStorage e o da cache, para ninguém perder favoritos e definições. Pronto quando: nenhum texto visível diz SuntierGames.
+- [x] F2d2. Privacidade no mesmo telemóvel (pedido em 2026-12-26). Os nomes dos jogadores deixam de ficar guardados depois de fechar a app (só sessionStorage, em todos os jogos) e os já guardados em localStorage são apagados ao atualizar. Definições ganha "Apagar dados deste telemóvel", com confirmação: favoritos, recentes, categorias próprias, definições, explicações vistas. Só apaga chaves da app, porque o domínio github.io é partilhado. Pronto quando: teste mostra nomes vazios ao reabrir e tudo limpo após apagar.
+- [x] F2e. Conferência pelo orquestrador.
+- [x] F2f. Publicar no `main` e mandar o link (autorizado pelo utilizador em 2026-12-26, quando estiver pronto).
+
+Regras em detalhe (as marcadas com * foram decididas pelo orquestrador; dizer ao utilizador):
+- 3 a 12 jogadores, 1 espião. Todos veem o mesmo local; o espião vê "És o espião".
+- *Tempo à escolha: 3, 5 ou 8 minutos (por omissão 5), com pausa. O jogo sorteia quem faz a primeira pergunta.
+- *40 locais no total; em cada partida mostra-se a todos uma lista de 20 possíveis, que inclui o verdadeiro.
+- O espião pode adivinhar a qualquer momento da ronda, uma só vez. Certo: ganha o espião. *Errado: ganha o grupo, porque ao tentar revelou-se.
+- Votação quando o tempo acaba *ou quando o grupo tocar em "Votar já". Voto secreto, um por pessoa, ninguém vota em si.
+- *Empate: segunda volta só entre os empatados; novo empate, o espião escapa.
+- Grupo ganha se acusar o espião; senão ganha o espião.
+- *Os locais não se repetem até saírem todos.
+
+Contrato de `app/moldura.js`: `window.Moldura.iniciar({ id, nome, cor, passos, emCurso, aoTapar })`
+- `emCurso()` -> booleano. `aoTapar()` tapa segredos e pausa o que for preciso, e devolve a função que repõe.
+- Cria a barra (voltar, "?") e a caixa "Sair da partida?", abre a explicação na 1.ª visita, protege o retroceder.
+- `Moldura.registarPartida()` regista em recentes.
+- Sair para o menu volta atrás no histórico quando se veio do menu; senão substitui a página pelo menu.
+
+Contrato de `jogos/espiao/logica.js`: `window.LogicaEspiao` (sem DOM; aceita `aleatorio(max)` para testes; por omissão usa crypto)
+- `MIN_JOGADORES`, `MAX_JOGADORES`, `LOCAIS` (40), `TEMPOS` [3, 5, 8]
+- `validarNomes(lista)` -> `{ ok, erros, nomes }`
+- `sortear({ jogadores, usados, aleatorio })` -> `{ espiao, local, listaLocais, primeiro, usados }`
+- `apurarPalpite(partida, local)` -> `{ vencedor: 'espiao'|'grupo', motivo: 'palpite-certo'|'palpite-errado' }`
+- `validarVotos(jogadores, candidatos, votos)`, `apurarVotos({ partida, jogadores, votos, votos2 })` -> `{ estado: 'segunda-volta', empatados, contagem }` ou `{ estado: 'fim', vencedor, motivo: 'apanhado'|'inocente'|'empate', acusado, contagem }`

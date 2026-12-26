@@ -1,11 +1,11 @@
-// Menu da app SuntierGames: Início, Ver Jogos e Definições.
+// Menu da app GatherPlay: Início, Ver Jogos e Definições.
 // A navegação usa location.hash e o histórico do browser, por isso o botão
 // retroceder do telemóvel volta ao ecrã anterior da app.
 (function () {
   'use strict';
 
   var TELAS = ['inicio', 'jogos', 'definicoes'];
-  var TITULOS = { inicio: 'SuntierGames', jogos: 'Ver Jogos', definicoes: 'Definições' };
+  var TITULOS = { inicio: 'GatherPlay', jogos: 'Ver Jogos', definicoes: 'Definições' };
   var NOMES_TIPO = { grupo: 'Em grupo', sozinho: 'Sozinho', online: 'Online' };
   var filtroAtual = 'todos';
 
@@ -21,6 +21,15 @@
     return document.getElementById(id);
   }
 
+  // Marca que o jogo foi aberto a partir do menu (lida por app/moldura.js). Sem sessionStorage, ignora.
+  function marcarOrigemMenu() {
+    try {
+      sessionStorage.setItem('suntier.origem', 'menu');
+    } catch (e) {
+      // sem sessionStorage: o jogo trata-se como aberto diretamente
+    }
+  }
+
   function telaDoHash() {
     var h = location.hash.replace('#', '');
     return TELAS.indexOf(h) >= 0 ? h : 'inicio';
@@ -33,7 +42,7 @@
       s.classList.toggle('ativa', e);
       if (e) ativa = s;
     });
-    document.title = TITULOS[tela] + (tela === 'inicio' ? '' : ' · SuntierGames');
+    document.title = TITULOS[tela] + (tela === 'inicio' ? '' : ' · GatherPlay');
     if (tela === 'inicio') renderRecentes();
     if (tela === 'jogos') renderJogos();
     if (tela === 'definicoes') renderDefinicoes();
@@ -234,14 +243,77 @@
     });
   }
 
+  // Apagar dados: caixa de confirmação (alertdialog) com foco preso, Escape e Cancelar.
+  var gatilhoApagar = null;
+
+  function abrirConfirmacao(gatilho) {
+    gatilhoApagar = gatilho;
+    el('sobreposicao-apagar').hidden = false;
+    document.querySelector('main').setAttribute('inert', '');
+    el('cancelar-apagar').focus();
+  }
+
+  function fecharConfirmacao() {
+    el('sobreposicao-apagar').hidden = true;
+    document.querySelector('main').removeAttribute('inert');
+    if (gatilhoApagar) gatilhoApagar.focus();
+    gatilhoApagar = null;
+  }
+
+  function apagarTudo() {
+    window.Suntier.apagarDados();
+    fecharConfirmacao();
+    var estado = el('estado-apagar');
+    estado.textContent = 'Dados apagados deste telemóvel.';
+    estado.hidden = false;
+    renderDefinicoes();
+  }
+
+  function botoesDaCaixa() {
+    return Array.prototype.slice.call(el('caixa-apagar').querySelectorAll('button'));
+  }
+
+  el('sobreposicao-apagar').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      fecharConfirmacao();
+      return;
+    }
+    if (ev.key !== 'Tab') return;
+    var botoes = botoesDaCaixa();
+    var primeiro = botoes[0];
+    var ultimo = botoes[botoes.length - 1];
+    if (ev.shiftKey && document.activeElement === primeiro) {
+      ev.preventDefault();
+      ultimo.focus();
+    } else if (!ev.shiftKey && document.activeElement === ultimo) {
+      ev.preventDefault();
+      primeiro.focus();
+    }
+  });
+
+  // Foco preso: se algo fora da caixa ficar com o foco enquanto está aberta, volta para Cancelar.
+  document.addEventListener('focusin', function (ev) {
+    var sobreposicao = el('sobreposicao-apagar');
+    if (!sobreposicao.hidden && !sobreposicao.contains(ev.target)) el('cancelar-apagar').focus();
+  });
+
   // Eventos
 
   document.addEventListener('click', function (ev) {
     var alvo = ev.target;
     if (!(alvo instanceof Element)) return;
 
+    // Abrir um jogo a partir da lista ou dos recentes (clique normal, não nova aba).
+    var jogoLigado = alvo.closest('a[data-jogo]');
+    if (jogoLigado && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) marcarOrigemMenu();
+
     var ir_ = alvo.closest('[data-ir]');
     if (ir_) { ir(ir_.dataset.ir); return; }
+
+    if (alvo.closest('[data-apagar-abrir]')) { abrirConfirmacao(alvo.closest('[data-apagar-abrir]')); return; }
+    if (alvo.closest('[data-apagar-cancelar]')) { fecharConfirmacao(); return; }
+    if (alvo.closest('[data-apagar-confirmar]')) { apagarTudo(); return; }
 
     if (alvo.closest('[data-voltar]')) { voltar(); return; }
 

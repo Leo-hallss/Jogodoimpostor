@@ -347,7 +347,7 @@ test('recarregar a meio da palavra volta ao início sem mostrar a palavra', asyn
     await page.getByRole('heading', { name: 'Jogo do Impostor', exact: true }).waitFor();
     assert.equal(await page.locator('[data-testid="palavra"]').count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Começar jogo', exact: true }).count(), 1);
-    // Os nomes ficam guardados.
+    // Os nomes mantêm-se ao recarregar (sessionStorage, enquanto o separador estiver aberto).
     assert.equal(await page.getByRole('list', { name: 'Jogadores' }).locator('li').count(), 3);
     assert.deepEqual(erros, []);
   } finally {
@@ -412,6 +412,43 @@ test('duplo toque em "Já vi, esconder" não abre a palavra da pessoa seguinte',
     await page.getByRole('button', { name: 'Descobrir a palavra', exact: true }).click();
     await page.getByRole('heading', { name: 'A tua palavra', exact: true }).waitFor();
     assert.ok((await page.locator('[data-testid="palavra"]').textContent()).trim().length > 0);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('nomes: somem num separador novo, mantêm-se ao recarregar e a chave antiga é apagada', async () => {
+  const contexto = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    locale: 'pt-PT'
+  });
+  const erros = [];
+  try {
+    const page = await contexto.newPage();
+    page.on('pageerror', (err) => erros.push('pageerror: ' + err.message));
+    await page.goto(URL_JOGO);
+    await page.evaluate(() => {
+      window.Suntier.marcarExplicacaoVista('impostor');
+      // Versão antiga: nomes no localStorage. Ao carregar tem de desaparecer sem aparecer no ecrã.
+      localStorage.setItem('jogoImpostor.jogadores', JSON.stringify(['Velha']));
+    });
+    await page.reload();
+    await page.getByRole('heading', { name: 'Jogo do Impostor', exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('jogoImpostor.jogadores')), null, 'a chave antiga tem de ser apagada');
+    assert.equal(await page.getByText('Velha', { exact: true }).count(), 0, 'a chave antiga não é usada');
+
+    await adicionarJogadores(page, ['Ana', 'Bruno', 'Carla']);
+    await page.reload();
+    await page.getByRole('heading', { name: 'Jogo do Impostor', exact: true }).waitFor();
+    assert.equal(await page.getByRole('list', { name: 'Jogadores' }).locator('li').count(), 3, 'os nomes mantêm-se ao recarregar');
+    assert.equal(await page.evaluate(() => localStorage.getItem('jogoImpostor.jogadores')), null, 'os nomes não vão para o localStorage');
+
+    // Separador novo do mesmo contexto: o sessionStorage é próprio de cada separador, por isso começa sem nomes.
+    const outro = await contexto.newPage();
+    await outro.goto(URL_JOGO);
+    await outro.getByRole('heading', { name: 'Jogo do Impostor', exact: true }).waitFor();
+    assert.equal(await outro.getByRole('list', { name: 'Jogadores' }).locator('li').count(), 0, 'um separador novo começa sem nomes');
     assert.deepEqual(erros, []);
   } finally {
     await contexto.close();

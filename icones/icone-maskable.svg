@@ -18,8 +18,8 @@
   </defs>
   <!-- Sem cantos arredondados: o sistema recorta. O desenho fica dentro da zona segura (círculo de raio 205). -->
   <rect width="512" height="512" fill="url(#fundo)"/>
-  <g transform="translate(256 256) scale(0.66) translate(-257 -262)">
-    <path d="M344 168 C302 118 178 112 174 186 C170 256 342 252 344 330 C348 408 216 412 170 352"
-          fill="none" stroke="url(#neon)" stroke-width="58" stroke-linecap="round" filter="url(#brilho)"/>
+  <g transform="translate(256 256) scale(0.66) translate(-256 -256)">
+    <path d="M355.6 172.4 A130 130 0 1 0 386 256 L 280 256"
+          fill="none" stroke="url(#neon)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" filter="url(#brilho)"/>
   </g>
 </svg>

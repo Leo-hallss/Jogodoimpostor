@@ -1,4 +1,4 @@
-/* Estilo comum da app SuntierGames. Sem recursos externos. */
+/* Estilo comum da app GatherPlay. Sem recursos externos. */
 
 :root {
   --fundo: #0b0718;
@@ -419,3 +419,16 @@ a.jogo-ligacao:hover .jogo-nome { text-decoration: underline; text-decoration-co
     scroll-behavior: auto !important;
   }
 }
+
+/* Privacidade: botão de apagar dados e caixa de confirmação (alertdialog). */
+.nota-definicao { margin: 0 0 12px; color: var(--texto-suave); font-size: 0.95rem; line-height: 1.45; }
+.botao-perigo { border-color: var(--erro); color: var(--erro); }
+.estado-apagar { margin: 12px 0 0; color: var(--certo); font-weight: 600; }
+.sobreposicao { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(5, 2, 12, 0.72); }
+.sobreposicao[hidden] { display: none; }
+.caixa-dialogo { width: min(100%, 360px); padding: 20px; background: var(--cartao); color: var(--texto); border: 1px solid var(--linha); border-radius: var(--raio); }
+.caixa-dialogo h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.caixa-dialogo p { margin: 0 0 18px; color: var(--texto-suave); line-height: 1.45; }
+.acoes-dialogo { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.acoes-dialogo .botao, .acoes-dialogo .botao-secundario { min-height: 44px; }
+.acoes-dialogo .botao-perigo { background: var(--erro); color: #0b0718; }

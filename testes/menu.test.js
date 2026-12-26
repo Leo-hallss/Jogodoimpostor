@@ -242,7 +242,7 @@ test('jogo em breve não abre', async () => {
   const { page, erros, contexto } = await nova({ hash: '#jogos' });
   try {
     const antes = page.url();
-    const espiao = cartao(page, 'Espião');
+    const espiao = cartao(page, 'Palavra Proibida');
     assert.equal(await espiao.locator('a').count(), 0, 'o cartão em breve não tem ligação');
     assert.equal(await espiao.locator('.etiqueta-breve').textContent(), 'Em breve');
 
@@ -299,7 +299,7 @@ test('sem erros na consola numa passagem completa', async () => {
     await page.locator('[data-filtro="favoritos"]').click();
     await page.locator('[data-filtro="todos"]').click();
     await page.locator('[data-filtro="tipo:grupo"]').click();
-    await cartao(page, 'Espião').locator('h2').click();
+    await cartao(page, 'Palavra Proibida').locator('h2').click();
     await page.locator('[data-tela="jogos"] [data-voltar]').click();
     await page.getByRole('button', { name: 'Definições', exact: true }).click();
     await page.locator('#interruptor-vibracao').click();
@@ -405,6 +405,76 @@ test('capturas dos ecrãs para revisão visual', async () => {
     await foto(page, 'menu-lista-claro.png');
     await page.evaluate(() => window.Suntier.guardarPrefs({ tema: 'neon' }));
 
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('o menu apaga a chave antiga dos nomes sem a usar', async () => {
+  const { page, erros, contexto } = await nova({ hash: '#inicio' });
+  try {
+    await page.evaluate(() => localStorage.setItem('jogoImpostor.jogadores', JSON.stringify(['Velha'])));
+    await page.reload();
+    assert.equal(await page.evaluate(() => localStorage.getItem('jogoImpostor.jogadores')), null);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('apagar dados: cancelar e Escape não apagam; apagar tudo só limpa as chaves desta app', async () => {
+  const { page, erros, contexto } = await nova({ hash: '#definicoes' });
+  try {
+    await page.evaluate(() => {
+      localStorage.setItem('suntier.favoritos', JSON.stringify(['impostor']));
+      localStorage.setItem('suntier.prefs', JSON.stringify({ som: true, vibracao: true, tema: 'claro' }));
+      localStorage.setItem('jogoImpostor.categorias', JSON.stringify([]));
+      localStorage.setItem('jogoEspiao.partida', JSON.stringify({ x: 1 }));
+      localStorage.setItem('outraApp.x', 'fica');
+      sessionStorage.setItem('jogoImpostor.jogadores', JSON.stringify(['Ana']));
+    });
+    await page.reload();
+
+    const caixa = page.getByRole('alertdialog');
+    const abrir = page.getByRole('button', { name: 'Apagar dados deste telemóvel', exact: true });
+    const existe = (chave) => page.evaluate(
+      (c) => localStorage.getItem(c) !== null || sessionStorage.getItem(c) !== null,
+      chave
+    );
+
+    await abrir.click();
+    await caixa.waitFor({ state: 'visible' });
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      assert.equal(
+        await page.evaluate(() => !!document.activeElement.closest('[role="alertdialog"]')),
+        true,
+        'o foco fica preso na caixa'
+      );
+    }
+    await page.keyboard.press('Escape');
+    await caixa.waitFor({ state: 'hidden' });
+    assert.equal(await existe('suntier.favoritos'), true, 'Escape não apaga nada');
+
+    await abrir.click();
+    await caixa.waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+    await caixa.waitFor({ state: 'hidden' });
+    assert.equal(await existe('suntier.favoritos'), true, 'cancelar não apaga nada');
+    assert.equal(await existe('jogoImpostor.jogadores'), true, 'cancelar não apaga os nomes');
+
+    await abrir.click();
+    await caixa.waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'Apagar tudo', exact: true }).click();
+    await caixa.waitFor({ state: 'hidden' });
+    for (const chave of ['suntier.favoritos', 'suntier.prefs', 'jogoImpostor.categorias', 'jogoEspiao.partida', 'jogoImpostor.jogadores']) {
+      assert.equal(await existe(chave), false, chave + ' tem de ser apagada');
+    }
+    assert.equal(await page.evaluate(() => localStorage.getItem('outraApp.x')), 'fica', 'uma chave alheia fica');
+    assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-tema')), 'neon', 'o tema volta ao omisso');
+    assert.equal(await page.locator('#estado-apagar').textContent(), 'Dados apagados deste telemóvel.');
+    assert.equal(await page.locator('#estado-apagar').isVisible(), true);
     assert.deepEqual(erros, []);
   } finally {
     await contexto.close();

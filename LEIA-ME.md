@@ -1,4 +1,4 @@
-# SuntierGames
+# GatherPlay
 
 Coleção de jogos para grupo, num só telemóvel. Funciona no navegador e pode ser instalada no ecrã inicial.
 
@@ -9,7 +9,7 @@ Coleção de jogos para grupo, num só telemóvel. Funciona no navegador e pode 
 
 ## Jogos
 
-- Pronto: Impostor.
+- Pronto: Impostor e Espião (3 a 12 jogadores no Espião).
 - Em breve: os restantes aparecem em "Ver Jogos" como "Em breve" e ainda não abrem.
 
 ## Como se joga o Impostor
@@ -25,6 +25,15 @@ Jogo de grupo para um só telemóvel. A palavra passa de mão em mão; no fim, o
 Com 3 a 7 jogadores há 1 impostor; com 8 a 15 há 2.
 
 Categorias incluídas: Comida, Animais, Lugares, Profissões, Objetos, Desporto, Filmes e séries (40 pares cada). Em "Criar categoria" podes fazer as tuas (mínimo 3 pares; cada par tem duas palavras parecidas, e o jogo sorteia qual recebe cada um).
+
+## Como se joga o Espião
+
+Jogo de grupo, num só telemóvel. Todos veem o mesmo local, menos uma pessoa, o espião, que vê só "És o espião".
+
+- As perguntas são feitas à vez, com tempo (3, 5 ou 8 minutos; por omissão 5). A app sorteia quem começa.
+- A qualquer momento o espião pode tentar adivinhar o local, uma só vez. Se acertar, ganha. Se errar, ganha o grupo.
+- Quando o tempo acaba, ou quando alguém toca em "Votar já", cada pessoa vota em segredo.
+- Se o grupo acusar o espião, ganha o grupo; senão, ganha o espião. Em caso de empate há uma segunda volta só entre os empatados; se voltar a empatar, o espião escapa.
 
 ## Pastas
 
@@ -43,7 +52,9 @@ Categorias incluídas: Comida, Animais, Lugares, Profissões, Objetos, Desporto,
 
 ## Dados guardados
 
-Ficam no navegador (localStorage), com prefixo `suntier.`: preferências, favoritos, recentes e explicações já vistas. O Impostor guarda também os nomes, as categorias próprias e a última escolha. Se o navegador não deixar gravar, a app continua na memória desta página.
+Ficam no navegador (localStorage), com prefixo `suntier.`: preferências, favoritos, recentes e explicações já vistas. O Impostor guarda também as categorias próprias e a última escolha. Os nomes dos jogadores ficam só no sessionStorage: somem ao fechar a app. Se o navegador não deixar gravar, a app continua na memória desta página.
+
+Em Definições, "Apagar dados deste telemóvel" apaga só as chaves desta app (`suntier.`, `jogoImpostor.` e `jogoEspiao.`), com confirmação. Nunca apaga o resto do domínio, que é partilhado.
 
 ## Testes
 
@@ -52,4 +63,4 @@ npm install
 npm test
 ```
 
-Ou um a um: `npm run test:logica`, `test:browser`, `test:menu`, `test:explicacao` e `test:offline`. Os testes de browser usam o Edge ou o Chrome instalados. As capturas ficam em `testes/capturas/`.
+Ou um a um: `npm run test:logica`, `test:browser`, `test:menu`, `test:explicacao`, `test:offline`, `test:espiao-logica` e `test:espiao`. Os testes de browser usam o Edge ou o Chrome instalados. As capturas ficam em `testes/capturas/`.

@@ -1,0 +1,417 @@
+/* Estilo do Espião. Usa as variáveis de app/estilo.css; a cor do jogo vem de --cor (ciano). Sem recursos externos. */
+
+:root { --texto-acento: var(--cor); }
+[data-tema="claro"] { --texto-acento: #006a80; }
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 9vw, 2.4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--texto-acento);
+  text-shadow: var(--brilho);
+  overflow-wrap: anywhere;
+}
+h2 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--texto-suave); }
+p { margin: 0; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+
+.pagina { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ajuda { color: var(--texto-suave); font-size: 0.95rem; }
+.rotulo {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+.aviso {
+  padding: 12px 14px;
+  border: 2px solid var(--certo);
+  border-radius: var(--raio);
+  font-weight: 700;
+}
+.erro {
+  padding: 10px 14px;
+  border: 2px solid var(--erro);
+  border-radius: var(--raio);
+  color: var(--erro);
+  font-weight: 700;
+}
+
+/* Início */
+
+.esp-linha { display: flex; gap: 8px; min-width: 0; }
+.esp-linha input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--linha);
+  border-radius: 14px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.05rem;
+}
+.esp-pequeno { width: auto; min-width: 112px; min-height: 52px; padding: 0 12px; }
+
+.esp-nomes { display: flex; flex-direction: column; gap: 8px; }
+.esp-nomes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--fundo);
+  min-width: 0;
+}
+.esp-nomes .nome { flex: 1 1 auto; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.esp-nomes .botao-secundario { width: auto; min-width: 112px; min-height: 44px; padding: 0 12px; }
+
+.esp-duracoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.esp-duracoes .botao-secundario { min-height: 52px; padding: 0 8px; font-size: 1rem; }
+.esp-duracoes [aria-pressed="true"] {
+  background: var(--cor);
+  border-color: var(--cor);
+  color: var(--sobre-cor);
+}
+
+/* Papel e passar: mesmo tamanho e aspeto, para ninguém perceber de lado quem é o espião */
+
+.esp-papel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 300px;
+  text-align: center;
+}
+.esp-papel-grande {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 2.2em;
+  font-size: clamp(2.1rem, 11vw, 3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--texto-acento);
+  text-shadow: var(--brilho);
+  overflow-wrap: anywhere;
+}
+
+/* Ronda */
+
+.esp-ronda { display: flex; flex-direction: column; gap: 14px; }
+.esp-relogio {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(4.5rem, 24vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-acento);
+  text-shadow: var(--brilho);
+}
+.esp-relogio.alerta { color: var(--erro); animation: esp-pulsar 1s ease-in-out infinite; }
+.esp-alerta { text-align: center; font-weight: 800; color: var(--erro); }
+.esp-destaque {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--texto-acento);
+  overflow-wrap: anywhere;
+}
+.esp-locais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.esp-locais li {
+  padding: 8px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--fundo);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.esp-acoes { display: flex; flex-direction: column; gap: 10px; }
+.esp-estado { text-align: center; }
+.esp-papel .esp-frase { min-height: 2.9em; text-align: center; }
+
+/* Palpite e votação */
+
+.esp-opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.esp-opcao {
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 2px solid var(--linha);
+  border-radius: 14px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.esp-opcao[aria-pressed="true"] {
+  background: var(--cor);
+  border-color: var(--cor);
+  color: var(--sobre-cor);
+}
+
+/* Resultado */
+
+.esp-vencedor {
+  font-size: clamp(2rem, 10vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--texto-acento);
+  text-shadow: var(--brilho);
+  overflow-wrap: anywhere;
+}
+.esp-votos { display: flex; flex-direction: column; gap: 6px; }
+.esp-votos li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.esp-votos .nome { font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+.esp-votos .contagem { font-weight: 800; white-space: nowrap; }
+
+/* Cenas da explicação (jogos/espiao/passos.js) */
+
+.esp-cena { position: relative; width: 100%; height: 190px; overflow: hidden; }
+.esp-pessoa {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.esp-cabeca {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--cor);
+  color: var(--sobre-cor);
+  font-weight: 900;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px var(--cor);
+}
+.esp-chip {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--cartao);
+  color: var(--texto);
+  border: 1px solid var(--cor);
+}
+.esp-entrar { animation: esp-entrar 0.6s ease both; animation-delay: var(--d, 0s); }
+@keyframes esp-entrar {
+  from { opacity: 0; transform: translateX(-50%) scale(0.5); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+.esp-realce .esp-cabeca { animation: esp-brilho 3s ease-in-out infinite; animation-delay: var(--r, 0s); }
+@keyframes esp-brilho {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 6px var(--cor); }
+  10% { transform: scale(1.15); box-shadow: 0 0 24px var(--cor); }
+  25% { transform: scale(1); box-shadow: 0 0 6px var(--cor); }
+}
+@keyframes esp-pulsar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.esp-carta { position: absolute; top: 44px; width: 42%; height: 112px; perspective: 600px; }
+.esp-carta-rotulo {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor);
+  white-space: nowrap;
+}
+.esp-carta-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.esp-virar { animation: esp-virar 6s ease-in-out infinite both; }
+@keyframes esp-virar {
+  0%, 20% { transform: rotateY(180deg); }
+  45%, 80% { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
+.esp-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+  border: 2px solid var(--cor);
+  border-radius: 14px;
+  background: var(--cartao);
+  color: var(--texto);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.esp-face-verso { transform: rotateY(180deg); font-size: 36px; color: var(--cor); }
+.esp-face-tracejada { border-style: dashed; font-size: 36px; color: var(--cor); }
+
+.esp-balao {
+  position: absolute;
+  max-width: 72%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--cartao);
+  color: var(--texto);
+  border: 2px solid var(--cor);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 0 14px var(--cor);
+  animation: esp-surgir 0.5s ease both;
+  animation-delay: var(--d, 0s);
+}
+.esp-balao b { color: var(--cor); }
+.esp-balao-1 { left: 4%; top: 10px; }
+.esp-balao-2 { right: 4%; top: 80px; }
+.esp-demais {
+  text-decoration: line-through;
+  text-decoration-color: var(--erro);
+  border-color: var(--erro);
+  box-shadow: 0 0 14px var(--erro);
+}
+.esp-carimbo {
+  position: absolute;
+  left: 4%;
+  top: 154px;
+  transform: rotate(-8deg);
+  padding: 2px 10px;
+  border: 2px solid var(--erro);
+  border-radius: 8px;
+  color: var(--erro);
+  font-weight: 900;
+  font-size: 14px;
+  animation: esp-pop 0.5s ease both;
+  animation-delay: 1.8s;
+}
+@keyframes esp-surgir {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.esp-chips {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 96px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.esp-mini {
+  padding: 4px 8px;
+  border: 2px solid var(--linha);
+  border-radius: 999px;
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.esp-escolhido {
+  border-color: var(--cor);
+  box-shadow: 0 0 12px var(--cor);
+  animation: esp-pulsar 1.6s ease-in-out infinite;
+}
+
+.esp-selo {
+  position: absolute;
+  top: 12px;
+  right: 4%;
+  max-width: 60%;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--cor);
+  color: var(--sobre-cor);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.2;
+  animation: esp-pop 0.5s ease both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes esp-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.esp-voto {
+  position: absolute;
+  left: calc(50% + var(--x, 0px));
+  top: 64px;
+  width: 62px;
+  transform: translateX(-50%);
+  padding: 5px 3px;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1d1140;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  animation: esp-cair 0.8s ease-in both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes esp-cair {
+  from { opacity: 0; transform: translate(-50%, -70px) rotate(-8deg); }
+  to { opacity: 1; transform: translate(-50%, 0) rotate(0deg); }
+}
+.esp-urna {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 170px;
+  height: 52px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  border: 2px solid var(--cor);
+  border-top: none;
+  border-radius: 0 0 24px 24px;
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Tema claro: o ciano é claro demais para texto; usa-se o azul-petróleo (--texto-acento) */
+[data-tema="claro"] .esp-cabeca { color: #ffffff; }
+[data-tema="claro"] .esp-balao,
+[data-tema="claro"] .esp-chip { box-shadow: none; }
+[data-tema="claro"] .esp-cabeca { box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .esp-cena *, .esp-cena { animation: none !important; }
+}

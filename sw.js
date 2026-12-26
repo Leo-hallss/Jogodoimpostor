@@ -1,9 +1,11 @@
-// Service worker da SuntierGames. Fica na raiz para cobrir a app toda.
+// Service worker da GatherPlay. Fica na raiz para cobrir a app toda.
 // Pré-guarda os ficheiros da app na instalação. Nos pedidos: rede primeiro,
 // com limite de 3 s; se a rede falhar ou demorar, usa a cópia guardada.
 // O domínio github.io é partilhado com outros projetos: só mexe em caches "suntiergames-".
 
-const VERSAO = 'v2';
+const VERSAO = 'v4';
+// Prefixo do nome antigo (suntiergames-). Mantém-se para que a cache de quem já usa a app seja a mesma
+// e nada se perca. Só se apagam caches com este prefixo.
 const PREFIXO = 'suntiergames-';
 const CACHE = PREFIXO + VERSAO;
 const TEMPO_LIMITE = 3000;
@@ -17,9 +19,16 @@ const PRECARGA = [
   "app/explicacao.css",
   "app/explicacao.js",
   "app/menu.js",
+  "app/moldura.css",
+  "app/moldura.js",
   "jogos/lista.js",
   "jogos/impostor/index.html",
   "jogos/impostor/passos.js",
+  "jogos/espiao/index.html",
+  "jogos/espiao/jogo.js",
+  "jogos/espiao/logica.js",
+  "jogos/espiao/passos.js",
+  "jogos/espiao/estilo.css",
   "icones/icone.svg",
   "icones/icon-192.png",
   "icones/icon-512.png",

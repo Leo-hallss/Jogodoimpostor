@@ -18,6 +18,6 @@
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#fundo)"/>
   <rect x="22" y="22" width="468" height="468" rx="92" fill="none" stroke="#ff3bd4" stroke-width="8" opacity="0.55"/>
-  <path d="M344 168 C302 118 178 112 174 186 C170 256 342 252 344 330 C348 408 216 412 170 352"
-        fill="none" stroke="url(#neon)" stroke-width="58" stroke-linecap="round" filter="url(#brilho)"/>
+  <path d="M355.6 172.4 A130 130 0 1 0 386 256 L 280 256"
+        fill="none" stroke="url(#neon)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" filter="url(#brilho)"/>
 </svg>

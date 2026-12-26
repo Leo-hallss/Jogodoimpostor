@@ -12,6 +12,7 @@
 <script src="../../app/comum.js"></script>
 <link rel="stylesheet" href="../../app/estilo.css">
 <link rel="stylesheet" href="../../app/explicacao.css">
+<link rel="stylesheet" href="../../app/moldura.css">
 <style>
 :root {
   --fundo-1: #0d0718;
@@ -28,6 +29,13 @@
   --erro: #ffd0d0;
   --erro-borda: #ff8080;
   --perigo: #ff5c7a;
+  /* Moldura comum (app/moldura.css) com as cores deste jogo */
+  --moldura-fundo: var(--fundo-1);
+  --moldura-borda: var(--cartao-borda);
+  --moldura-acento: var(--acento);
+  --moldura-sobre: var(--acento-texto);
+  --moldura-perigo: var(--perigo);
+  --moldura-linha: #b9a3e6;
 }
 html[data-tema="claro"] {
   --fundo-1: #f4eeff;
@@ -241,72 +249,6 @@ ol.ordem { counter-reset: item; }
 [hidden] { display: none !important; }
 .cartao { box-shadow: 0 0 0 1px rgba(177, 76, 255, 0.3), 0 0 22px rgba(177, 76, 255, 0.18); }
 h1 { text-shadow: 0 0 18px rgba(177, 76, 255, 0.5); }
-#barra {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
-  background: var(--fundo-1);
-  border-bottom: 2px solid var(--cartao-borda);
-}
-#voltar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--cartao-borda);
-  border-radius: 14px;
-  color: var(--texto);
-  font-weight: 800;
-  font-size: 15px;
-  text-decoration: none;
-  flex: 0 0 auto;
-}
-#ajuda {
-  flex: 0 0 44px;
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 22px;
-  line-height: 1;
-  box-shadow: 0 0 14px var(--acento);
-}
-#voltar:focus-visible, #ajuda:focus-visible, .caixa-saida button:focus-visible {
-  outline: 3px solid var(--texto);
-  outline-offset: 3px;
-}
-#saida {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(5, 2, 12, 0.86);
-}
-.caixa-saida {
-  width: 100%;
-  max-width: 380px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 18px;
-  background: var(--cartao);
-  border: 2px solid var(--perigo);
-  border-radius: 20px;
-  box-shadow: 0 0 28px var(--perigo);
-}
-.caixa-saida h2 { font-size: 20px; }
 
 /* Cenas da explicação (jogos/impostor/passos.js) */
 .cena { position: relative; width: 100%; height: 170px; overflow: hidden; }
@@ -525,27 +467,13 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
 </style>
 </head>
 <body>
-<header id="barra">
-  <a id="voltar" href="../../index.html" aria-label="Voltar ao menu">‹ Menu</a>
-  <button type="button" id="ajuda" aria-label="Como se joga">?</button>
-</header>
 <main id="app">
   <noscript><p>Este jogo precisa de JavaScript ativo.</p></noscript>
 </main>
 
-<div id="saida" hidden>
-  <div class="caixa-saida" role="alertdialog" aria-modal="true" aria-labelledby="saida-titulo" aria-describedby="saida-texto">
-    <h2 id="saida-titulo">Sair da partida?</h2>
-    <p id="saida-texto" class="ajuda">A partida em curso perde-se.</p>
-    <div class="acoes">
-      <button type="button" id="saida-ficar" class="secundario">Continuar a jogar</button>
-      <button type="button" id="saida-sair" class="perigo">Sair para o menu</button>
-    </div>
-  </div>
-</div>
-
 <script src="../../app/explicacao.js"></script>
 <script src="passos.js"></script>
+<script src="../../app/moldura.js"></script>
 
 <script id="logica">
 (function (raiz) {
@@ -1182,6 +1110,25 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
     }
   }
 
+  // Os nomes dos jogadores só ficam na sessão: ao fechar a app somem. Não usam localStorage.
+  function lerSessao(chave, defeito) {
+    try {
+      var v = globalThis.sessionStorage.getItem(chave);
+      return v === null ? defeito : JSON.parse(v);
+    } catch (e) {
+      return defeito;
+    }
+  }
+
+  function gravarSessao(chave, valor) {
+    try {
+      globalThis.sessionStorage.setItem(chave, JSON.stringify(valor));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function gravarChave(chave, valor) {
     try {
       globalThis.localStorage.setItem(chave, JSON.stringify(valor));
@@ -1252,7 +1199,7 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
   }
 
   function carregar() {
-    var js = lerChave(CHAVES.jogadores, []);
+    var js = lerSessao(CHAVES.jogadores, []);
     var v = L.validarNomes(Array.isArray(js) ? js : []);
     S.jogadores = v.ok ? v.nomes : [];
     S.categorias = sanearCategorias(lerChave(CHAVES.categorias, []));
@@ -1330,7 +1277,7 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
       S.jogadores.push(String(valor).trim());
       S.erro = '';
       S.nomeTexto = '';
-      gravarChave(CHAVES.jogadores, S.jogadores);
+      gravarSessao(CHAVES.jogadores, S.jogadores);
     }
     S.focar = '#nome-jogador';
     render();
@@ -1340,7 +1287,7 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
     S.jogadores.splice(i, 1);
     S.erro = '';
     S.aviso = '';
-    gravarChave(CHAVES.jogadores, S.jogadores);
+    gravarSessao(CHAVES.jogadores, S.jogadores);
     S.focar = '#nome-jogador';
     render();
   }
@@ -1486,7 +1433,7 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
     S.indice = 0;
     S.votacao = null;
     S.resultado = null;
-    registarPartida();
+    Moldura.registarPartida();
     ir('passar');
   }
 
@@ -1842,21 +1789,7 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
 
   /* ---------- Barra, ajuda e saída ---------- */
 
-  var botaoVoltar = document.getElementById('voltar');
-  var botaoAjuda = document.getElementById('ajuda');
-  var barra = document.getElementById('barra');
-  var caixaSaida = document.getElementById('saida');
-  var botaoFicar = document.getElementById('saida-ficar');
-  var botaoSair = document.getElementById('saida-sair');
-  var restaurarPalavraSaida = null;
-
-  function registarPartida() {
-    try {
-      if (globalThis.Suntier) Suntier.registarJogo('impostor');
-    } catch (e) {
-      // O histórico de recentes é opcional: a partida continua mesmo que não grave.
-    }
-  }
+  /* ---------- Barra, ajuda e saída: app/moldura.js ---------- */
 
   // Sair só pede confirmação se houver uma partida a decorrer.
   function emCurso() {
@@ -1874,101 +1807,6 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
     };
   }
 
-  function fundoInerte(valor) {
-    app.inert = valor;
-    barra.inert = valor;
-  }
-
-  // A ajuda nunca muda o estado da partida: só mostra texto genérico, com a palavra tapada.
-  function abrirAjuda() {
-    if (!globalThis.Explicacao || Explicacao.aberto() || !caixaSaida.hidden) return;
-    var restaurar = esconderPalavra();
-    var abriu = Explicacao.abrir({
-      id: 'impostor',
-      nome: 'Jogo do Impostor',
-      cor: '#b14cff',
-      passos: globalThis.PASSOS_IMPOSTOR || [],
-      aoFechar: restaurar
-    });
-    if (!abriu) restaurar();
-  }
-
-  function abrirSaida() {
-    if (!caixaSaida.hidden) return;
-    restaurarPalavraSaida = esconderPalavra();
-    caixaSaida.hidden = false;
-    fundoInerte(true);
-    botaoFicar.focus();
-  }
-
-  function fecharSaida() {
-    caixaSaida.hidden = true;
-    fundoInerte(false);
-    if (restaurarPalavraSaida) {
-      restaurarPalavraSaida();
-      restaurarPalavraSaida = null;
-    }
-    botaoVoltar.focus();
-  }
-
-  function primeiraVisita() {
-    if (!globalThis.Suntier || !globalThis.Explicacao) return;
-    if (Suntier.explicacaoVista('impostor')) return;
-    Suntier.marcarExplicacaoVista('impostor');
-    abrirAjuda();
-  }
-
-  botaoVoltar.addEventListener('click', function (ev) {
-    if (!emCurso()) return;
-    ev.preventDefault();
-    abrirSaida();
-  });
-  botaoAjuda.addEventListener('click', abrirAjuda);
-  botaoFicar.addEventListener('click', fecharSaida);
-  botaoSair.addEventListener('click', function () {
-    window.location.href = botaoVoltar.getAttribute('href');
-  });
-  caixaSaida.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape') {
-      ev.preventDefault();
-      fecharSaida();
-      return;
-    }
-    if (ev.key !== 'Tab') return;
-    if (ev.shiftKey && document.activeElement === botaoFicar) {
-      ev.preventDefault();
-      botaoSair.focus();
-    } else if (!ev.shiftKey && document.activeElement === botaoSair) {
-      ev.preventDefault();
-      botaoFicar.focus();
-    }
-  });
-
-  // Retroceder: a página põe uma entrada "guarda" por cima da entrada desta página.
-  // Ao retroceder, o browser volta a essa entrada (popstate) e aqui decide-se: fechar a explicação,
-  // pedir confirmação (partida em curso) ou seguir para trás até ao menu. Só usa pushState/popstate: funciona em file://.
-  var MARCA_GUARDA = { suntierGuarda: true };
-
-  function armarGuarda() {
-    try { history.pushState(MARCA_GUARDA, '', location.href); } catch (e) { /* sem histórico: ignora */ }
-  }
-
-  window.addEventListener('popstate', function (ev) {
-    // Avançar até à guarda não é retroceder.
-    if (ev.state && ev.state.suntierGuarda) return;
-    var explicacaoAberta = !!(globalThis.Explicacao && Explicacao.aberto());
-    var saidaAberta = !caixaSaida.hidden;
-    // Volta a pôr a guarda no topo, para o retroceder seguinte também ser apanhado.
-    if (explicacaoAberta || saidaAberta || emCurso()) armarGuarda();
-    if (explicacaoAberta) { Explicacao.fechar(); return; }
-    if (saidaAberta) return;
-    if (emCurso()) { abrirSaida(); return; }
-    history.back();
-  });
-
-  // Num recarregamento a guarda já está no topo; não se acrescenta outra.
-  if (!(history.state && history.state.suntierGuarda)) armarGuarda();
-
   carregar();
   window.addEventListener('pageshow', function (ev) {
     if (ev.persisted) {
@@ -1982,7 +1820,14 @@ html[data-tema="claro"] .cena-voto { box-shadow: 0 2px 8px rgba(40, 20, 80, 0.25
     }
   });
   render();
-  primeiraVisita();
+  Moldura.iniciar({
+    id: 'impostor',
+    nome: 'Jogo do Impostor',
+    cor: '#b14cff',
+    passos: globalThis.PASSOS_IMPOSTOR || [],
+    emCurso: emCurso,
+    aoTapar: esconderPalavra
+  });
 })();
 </script>
 </body>

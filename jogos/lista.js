@@ -1,4 +1,4 @@
-// Lista dos jogos da app SuntierGames.
+// Lista dos jogos da app GatherPlay.
 // estado: 'pronto' abre jogos/<id>/index.html; 'breve' aparece com "Em breve" e não abre.
 // tipo: 'grupo' (um telemóvel), 'sozinho', 'online'.
 window.SUNTIER_JOGOS = [
@@ -20,7 +20,7 @@ window.SUNTIER_JOGOS = [
     cor: '#22e6ff',
     jogadores: '3 a 12',
     tipo: 'grupo',
-    estado: 'breve'
+    estado: 'pronto'
   },
   {
     id: 'palavra-proibida',

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0718">
 <meta name="color-scheme" content="dark">
-<title>SuntierGames</title>
+<title>GatherPlay</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -16,8 +16,8 @@
 
   <section class="tela inicio" data-tela="inicio" aria-label="Início">
     <div class="marca">
-      <h1 tabindex="-1">SuntierGames</h1>
-      <p>Jogos para juntar pessoas, num só ecrã.</p>
+      <h1 tabindex="-1">GatherPlay</h1>
+      <p>Juntem-se para jogar.</p>
     </div>
     <button class="botao" type="button" data-ir="jogos">Ver Jogos</button>
     <section class="faixa-recentes" id="faixa-recentes" hidden aria-labelledby="titulo-recentes">
@@ -64,9 +64,25 @@
         <button class="botao-secundario" type="button" data-tema-escolha="claro" aria-pressed="false">Claro</button>
       </div>
     </div>
+    <div class="cartao grupo-definicoes">
+      <h2>Privacidade</h2>
+      <p class="nota-definicao">Os nomes dos jogadores ficam só enquanto a app estiver aberta.</p>
+      <button class="botao-secundario botao-perigo" type="button" data-apagar-abrir>Apagar dados deste telemóvel</button>
+      <p class="estado-apagar" id="estado-apagar" role="status" hidden></p>
+    </div>
   </section>
 
 </main>
+<div class="sobreposicao" id="sobreposicao-apagar" hidden>
+  <div class="caixa-dialogo" id="caixa-apagar" role="alertdialog" aria-modal="true" aria-labelledby="titulo-apagar" aria-describedby="texto-apagar">
+    <h2 id="titulo-apagar">Apagar os dados deste telemóvel?</h2>
+    <p id="texto-apagar">Perdem-se os favoritos, os últimos jogados, as categorias que criaste, as definições e os nomes dos jogadores. Não se pode desfazer.</p>
+    <div class="acoes-dialogo">
+      <button class="botao-secundario" type="button" id="cancelar-apagar" data-apagar-cancelar>Cancelar</button>
+      <button class="botao botao-perigo" type="button" id="confirmar-apagar" data-apagar-confirmar>Apagar tudo</button>
+    </div>
+  </div>
+</div>
 <script src="app/comum.js"></script>
 <script src="jogos/lista.js"></script>
 <script src="app/menu.js"></script>

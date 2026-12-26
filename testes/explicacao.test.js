@@ -436,3 +436,115 @@ test('retroceder com a explicação aberta fecha só a explicação', async () =
     await contexto.close();
   }
 });
+
+// Abre o jogo a partir da lista do menu, como um utilizador (o menu marca a origem).
+async function abrirJogoDoMenu(largura = 390, altura = 844) {
+  const contexto = await browser.newContext({
+    viewport: { width: largura, height: altura },
+    locale: 'pt-PT'
+  });
+  const page = await contexto.newPage();
+  const erros = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') erros.push('console: ' + msg.text());
+  });
+  page.on('pageerror', (err) => erros.push('pageerror: ' + err.message));
+  await page.goto(URL_MENU);
+  await page.evaluate(() => window.Suntier.marcarExplicacaoVista('impostor'));
+  await page.locator('[data-ir="jogos"]').first().click();
+  await page.locator('a[data-jogo="impostor"]').click();
+  await page.getByRole('heading', { name: 'Jogo do Impostor', exact: true }).waitFor();
+  return { page, erros, contexto };
+}
+
+// Sai pela caixa "Sair da partida?" e espera chegar ao menu.
+async function sairPelaCaixa(page) {
+  await page.getByRole('link', { name: 'Voltar ao menu', exact: true }).click();
+  await page.getByRole('alertdialog').waitFor();
+  await page.getByRole('button', { name: 'Sair para o menu', exact: true }).click();
+  await estaNoMenu(page);
+}
+
+// Depois de sair, o retroceder nunca pode voltar a mostrar o jogo.
+async function retrocederNaoMostraJogo(page) {
+  await page.goBack().catch(() => null);
+  await page.waitForTimeout(500);
+  assert.ok(!page.url().includes('jogos/impostor'), 'o retroceder mostrou o Impostor: ' + page.url());
+}
+
+test('sair a meio da partida pela caixa: o retroceder não mostra o Impostor', async () => {
+  const { page, erros, contexto } = await abrirJogoDoMenu();
+  try {
+    await adicionarJogadores(page, JOGADORES);
+    await comecar(page);
+    await sairPelaCaixa(page);
+    await retrocederNaoMostraJogo(page);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('"‹ Menu" sem partida: o retroceder não mostra o Impostor', async () => {
+  const { page, erros, contexto } = await abrirJogoDoMenu();
+  try {
+    await page.getByRole('link', { name: 'Voltar ao menu', exact: true }).click();
+    await estaNoMenu(page);
+    await retrocederNaoMostraJogo(page);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('depois de recarregar o jogo, sair e o retroceder não mostram o Impostor', async () => {
+  const { page, erros, contexto } = await abrirJogoDoMenu();
+  try {
+    await adicionarJogadores(page, JOGADORES);
+    await comecar(page);
+    await page.reload();
+    await page.getByRole('heading', { name: 'Jogo do Impostor', exact: true }).waitFor();
+    await page.getByRole('link', { name: 'Voltar ao menu', exact: true }).click();
+    if ((await page.getByRole('alertdialog').count()) > 0) {
+      await page.getByRole('button', { name: 'Sair para o menu', exact: true }).click();
+    }
+    await estaNoMenu(page);
+    await retrocederNaoMostraJogo(page);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('depois de abrir e fechar a caixa 3 vezes, sair e o retroceder não mostram o Impostor', async () => {
+  const { page, erros, contexto } = await abrirJogoDoMenu();
+  try {
+    await adicionarJogadores(page, JOGADORES);
+    await comecar(page);
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole('link', { name: 'Voltar ao menu', exact: true }).click();
+      await page.getByRole('alertdialog').waitFor();
+      await page.getByRole('button', { name: 'Continuar a jogar', exact: true }).click();
+      await page.getByRole('alertdialog').waitFor({ state: 'detached' });
+    }
+    await sairPelaCaixa(page);
+    await retrocederNaoMostraJogo(page);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('aberto diretamente pelo endereço, sair vai para o menu e o retroceder não mostra o Impostor', async () => {
+  const { page, erros, contexto } = await abrirPagina();
+  try {
+    await adicionarJogadores(page, JOGADORES);
+    await comecar(page);
+    await sairPelaCaixa(page);
+    assert.equal(new URL(page.url()).pathname.endsWith('/index.html'), true, 'sair tem de ir para o menu');
+    await retrocederNaoMostraJogo(page);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});

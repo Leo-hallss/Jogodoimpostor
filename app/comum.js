@@ -1,9 +1,11 @@
-// Base comum da app SuntierGames. Scripts clássicos, sem dependências.
+// Base comum da app GatherPlay. Scripts clássicos, sem dependências.
 // Expõe window.Suntier. Guarda tudo no localStorage com prefixo "suntier."
 // e, se o localStorage falhar, continua em memória.
 (function () {
   'use strict';
 
+  // "suntier." e window.Suntier vêm do nome antigo da app. Mantêm-se de propósito:
+  // é aqui que estão os favoritos e as definições de quem já usa a app.
   var PREFIXO = 'suntier.';
   var MAX_RECENTES = 5;
   var PREFS_OMISSAO = { som: true, vibracao: true, tema: 'neon' };
@@ -177,6 +179,46 @@
     }
   }
 
+  // Nomes dos jogadores: a versão antiga guardava-os no localStorage. Apaga-se essa chave sem a ler.
+  // Agora ficam só no sessionStorage (ver jogos/impostor).
+  var CHAVE_NOMES_ANTIGA = 'jogoImpostor.jogadores';
+
+  function limparChaveAntiga() {
+    try {
+      window.localStorage.removeItem(CHAVE_NOMES_ANTIGA);
+    } catch (e) {
+      // Sem localStorage: não há nada a apagar.
+    }
+  }
+
+  // Só se apagam chaves desta app. O domínio github.io é partilhado, por isso nunca se usa clear().
+  var PREFIXOS_APP = ['suntier.', 'jogoImpostor.', 'jogoEspiao.'];
+
+  function apagarChavesDaApp(nomeArmazenamento) {
+    try {
+      var armazenamento = window[nomeArmazenamento];
+      var chaves = [];
+      for (var i = 0; i < armazenamento.length; i++) {
+        var chave = armazenamento.key(i);
+        if (chave !== null && PREFIXOS_APP.some(function (p) { return chave.indexOf(p) === 0; })) {
+          chaves.push(chave);
+        }
+      }
+      chaves.forEach(function (c) { armazenamento.removeItem(c); });
+    } catch (e) {
+      // Armazenamento indisponível: nada a apagar.
+    }
+  }
+
+  // Apaga os dados desta app (localStorage e sessionStorage) e a memória desta página. Volta a aplicar o tema.
+  function apagarDados() {
+    apagarChavesDaApp('localStorage');
+    apagarChavesDaApp('sessionStorage');
+    Object.keys(memoria).forEach(function (k) { delete memoria[k]; });
+    aplicarTema();
+    return true;
+  }
+
   window.Suntier = {
     prefs: prefs,
     guardarPrefs: guardarPrefs,
@@ -188,7 +230,8 @@
     explicacaoVista: explicacaoVista,
     marcarExplicacaoVista: marcarExplicacaoVista,
     som: som,
-    vibrar: vibrar
+    vibrar: vibrar,
+    apagarDados: apagarDados
   };
 
   // Regista o service worker (sw.js na raiz da app). O caminho sai do endereço
@@ -208,6 +251,7 @@
     }
   }
 
+  limparChaveAntiga();
   aplicarTema();
   registarServiceWorker();
 })();
