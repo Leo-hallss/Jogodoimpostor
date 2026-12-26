@@ -7,7 +7,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
-const URL_JOGO = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const URL_JOGO = pathToFileURL(path.join(__dirname, '..', 'jogos', 'impostor', 'index.html')).href;
 const CAPTURAS = path.join(__dirname, 'capturas');
 fs.mkdirSync(CAPTURAS, { recursive: true });
 
@@ -52,6 +52,9 @@ async function nova(largura = 390, altura = 844) {
   });
   page.on('pageerror', (err) => erros.push('pageerror: ' + err.message));
   await page.goto(URL_JOGO);
+  // A primeira visita abre a explicação por cima do jogo; marca-a como vista e recarrega para que as partidas comecem sem ela.
+  await page.evaluate(() => window.Suntier && window.Suntier.marcarExplicacaoVista('impostor'));
+  await page.reload();
   return { page, erros, contexto };
 }
 

@@ -6,13 +6,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'jogos', 'impostor', 'index.html'), 'utf8');
 const m = html.match(/<script id="logica">([\s\S]*?)<\/script>/);
-assert.ok(m, 'script id="logica" em falta no index.html');
+assert.ok(m, 'script id="logica" em falta no jogos/impostor/index.html');
 
 const contexto = { crypto: globalThis.crypto };
 vm.createContext(contexto);
-vm.runInContext(m[1], contexto, { filename: 'index.html#logica' });
+vm.runInContext(m[1], contexto, { filename: 'jogos/impostor/index.html#logica' });
 const L = contexto.Logica;
 assert.ok(L, 'Logica não foi exposta em globalThis');
 
