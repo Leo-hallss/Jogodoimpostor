@@ -114,7 +114,8 @@ async function percorrerPalavras(page, nomes, opts = {}) {
     if (i === 0 && opts.fotos && opts.fotos.passar) await foto(page, opts.fotos.passar);
     if (opts.verificar) await opts.verificar('passar ' + (i + 1));
     if (palavras.length) {
-      const html = (await semScriptsHtml(page)).toLowerCase();
+      // O título fixo do ecrã Passar contém "telemóvel", que pode coincidir com a palavra secreta; por isso sai antes de procurar.
+      const html = (await semScriptsHtml(page)).toLowerCase().replace(PASSAR.toLowerCase(), '');
       for (const p of palavras) {
         assert.ok(!html.includes(p.toLowerCase()), 'palavra "' + p + '" visível no ecrã Passar');
       }
