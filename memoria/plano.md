@@ -51,7 +51,7 @@ Filmes e séries
 
 # Próximo: app SuntierGames
 
-Estado: GatherPlay publicada em https://leo-hallss.github.io/Jogodoimpostor/ com Impostor, Espião, Palavra Proibida e Quem Sou Eu? (o Pages publica o ramo main). Próximo: F5 (Máfia), só depois de o utilizador pedir. Por testar num telemóvel real: sensor, som, vibração, ecrã aceso.
+Estado: GatherPlay publicada em https://leo-hallss.github.io/Jogodoimpostor/ com Impostor, Espião, Palavra Proibida, Quem Sou Eu? e Máfia (o Pages publica o ramo main). Próximo: jogo à escolha do utilizador (sugeridos em 2026-12-27: Verdade ou Consequência, Eu Nunca, Mímica, Quem é Mais Provável, online). Por testar num telemóvel real: sensor, som, vibração, ecrã aceso.
 
 Decidido pelo utilizador:
 - App web por link, instalável e sem internet. Link em GitHub Pages (remoto já existe: Leo-hallss/Jogodoimpostor).
@@ -79,7 +79,7 @@ Decidido pelo utilizador:
 - [x] F2. Espião (etapas em baixo).
 - [x] F3. Palavra Proibida.
 - [x] F4. Quem Sou Eu?
-- [ ] F5. Máfia (falta pedido do utilizador).
+- [x] F5. Máfia.
 - [x] F6. GitHub Pages ativo a partir do `main`. Publicar = avançar `main` para o `suntiergames`.
 
 ## Contrato técnico (F1)
@@ -207,3 +207,37 @@ Contrato de `logica.js`: `window.LogicaQuemSou` (sem DOM, estado imutável, `ale
 - `normalZ(beta, gamma)` = cos(beta)*cos(gamma), em graus: +1 ecrã para o teto, -1 ecrã para o chão, 0 vertical. Não depende de o telemóvel estar ao alto ou deitado.
 - `criarDetetor()` -> `{ ler(beta, gamma, agoraMs) -> null|'certo'|'passar'|'pronto', vertical(), armado(), reiniciar() }`. Dispara com |normalZ| >= 0.6 mantido 100 ms ou mais ('certo' se negativo, 'passar' se positivo), uma só vez; rearma com |normalZ| <= 0.35 mantido 100 ms, e nesse momento devolve 'pronto'. Começa desarmado. Valores null ou não finitos são ignorados.
 - `rotacaoTexto(beta, gamma, anguloEcra, anterior)` -> 0|90|180|270, graus CSS no sentido dos ponteiros para o texto ficar direito, mesmo com a rotação do telemóvel bloqueada. ux = -cos(beta)*sin(gamma), uy = sin(beta); a = atan2(ux, uy) em graus; resultado = a - anguloEcra, arredondado a 90 e normalizado. Se |normalZ| > 0.6 mantém `anterior`; histerese: só muda se ficar a menos de 35 graus do novo múltiplo.
+
+## F5: Máfia (vermelho #ff3b5c)
+
+Pedido e publicação autorizados pelo utilizador em 2026-12-27. Botões sem sensor no Quem Sou Eu?: ficam assim.
+
+Etapas:
+- [x] F5a. `jogos/mafia/logica.js` e `testes/mafia-logica.test.js`. Pronto quando: regras testadas e equilíbrio medido por simulação.
+- [x] F5b. `jogos/mafia/` index.html, jogo.js, estilo.css. Pronto quando: partida completa corre no navegador.
+- [x] F5c. `jogos/mafia/passos.js` e integração: lista 'pronto', sw.js v7, package.json, LEIA-ME, prefixo `jogoMafia.`.
+- [x] F5d. `testes/mafia.test.js`.
+- [x] F5e. Conferência pelo orquestrador, publicar no `main` e mandar o link.
+
+Regras em detalhe (* = decidido pelo orquestrador; dizer ao utilizador):
+- 6 a 15 jogadores mais um narrador, que não joga, não se regista e fica com o telemóvel. Papéis: mafiosos, 1 médico, 1 detetive, o resto cidadãos.
+- *Número de mafiosos sugerido pela app (1 até 9 jogadores, 2 a partir de 10; equilíbrio simulado entre 41% e 66% para a cidade), e ajustável de 1 a floor(n/3).
+- Distribuição: o telemóvel passa de mão em mão, cada um vê o seu papel em segredo (*os mafiosos veem os parceiros), e no fim vai para o narrador, que vê a lista de todos.
+- Noite, pela ordem: máfia escolhe a vítima (não pode ser mafioso), médico escolhe quem salva (*pode ser ele próprio; *não a mesma pessoa duas noites seguidas), detetive investiga uma pessoa (não ele próprio) e o narrador responde-lhe por gestos se é mafioso.
+- *Se o médico ou o detetive já saiu, o narrador lê na mesma a frase e espera uns segundos, para ninguém perceber.
+- Quem é atacado e não é salvo sai. *O médico atacado nessa noite ainda salva, e o detetive ainda investiga.
+- Dia: a app diz o que aconteceu, *mostra o papel de quem saiu, conversa com tempo (*2, 3 ou 5 min, por omissão 3, com pausa e "Votar já"), votação de mão no ar; o narrador toca em quem sai ou em *"Ninguém sai" (empate).
+- Cidade ganha quando não há mafiosos vivos; máfia ganha quando os mafiosos vivos são tantos ou mais do que os outros. Verifica-se depois da noite e depois do dia.
+- *O narrador pode voltar um passo atrás se se enganar.
+
+Contrato de `logica.js`: `window.LogicaMafia` (sem DOM, estado imutável, `aleatorio(max)` opcional, por omissão crypto)
+- `MIN_JOGADORES` 6, `MAX_JOGADORES` 15, `MAX_NOME` 20, `TEMPOS` [2,3,5], `PAPEIS` { mafioso, medico, detetive, cidadao } -> `{ id, nome, icone, descricao }`
+- `validarNomes(lista)` -> `{ ok, erros, nomes }`; `maxMafiosos(n)`; `mafiososSugeridos(n)`
+- `criarPartida({ jogadores, mafiosos, aleatorio })` -> `{ jogadores: [{ nome, papel, vivo }], mafiosos, fase: 'noite', numero: 1, ultimoSalvo: null, historico: [] }`. `papel` é o id. A ordem dos jogadores é a da lista.
+- `parceiros(partida, nome)` -> nomes dos outros mafiosos ([] se não for mafioso)
+- `vivos(partida)` -> nomes; `papelVivo(partida, papel)` -> booleano
+- `alvos(partida, 'mafia'|'medico'|'detetive'|'votacao')` -> nomes possíveis
+- `investigar(partida, nome)` -> booleano (é mafioso)
+- `fecharNoite(partida, { vitima, salvo, investigado })` -> partida com fase 'dia'. `salvo` e `investigado` são null se esse papel já saiu, obrigatórios se está vivo. Acrescenta ao histórico `{ tipo:'noite', numero, vitima, salvo, investigado, eraMafioso, morto }` (morto null se foi salvo)
+- `fecharDia(partida, nome|null)` -> partida com fase 'noite' e numero+1; histórico `{ tipo:'dia', numero, eliminado }`
+- `estado(partida)` -> `{ fim, vencedor: 'cidade'|'mafia'|null }`. Fechar noite ou dia com a partida acabada lança erro, tal como fechar na fase errada.

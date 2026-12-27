@@ -9,8 +9,8 @@ Coleção de jogos para grupo, num só telemóvel. Funciona no navegador e pode 
 
 ## Jogos
 
-- Pronto: Impostor, Espião (3 a 12 jogadores), Palavra Proibida (4 a 20 jogadores) e Quem Sou Eu? (2 a 20 jogadores).
-- Em breve: os restantes aparecem em "Ver Jogos" como "Em breve" e ainda não abrem.
+- Pronto: Impostor, Espião (3 a 12 jogadores), Palavra Proibida (4 a 20 jogadores), Quem Sou Eu? (2 a 20 jogadores) e Máfia (6 a 15 jogadores, mais um narrador).
+- Em breve: nenhum de momento. Os jogos ainda não prontos aparecem em "Ver Jogos" como "Em breve" e não abrem.
 
 ## Como se joga o Impostor
 
@@ -64,6 +64,19 @@ Jogo para 2 ou mais pessoas, cada uma por si, num só telemóvel. Cada pessoa te
 
 O jogo usa o sensor de movimento. No iPhone, a app pede autorização para o usar, e só funciona por https. Sem sensor, ou se a autorização for recusada, não há inclinação: aparecem os botões "Acertou" e "Passar". Com sensor, não há botões.
 
+## Como se joga a Máfia
+
+Jogo para um narrador e 6 a 15 jogadores, num só telemóvel. O narrador não joga: fica com o telemóvel e a app diz-lhe o que ler.
+
+- Papéis: mafiosos, 1 médico, 1 detetive e o resto cidadãos. A app sugere o número de mafiosos conforme os jogadores; pode ser ajustado de 1 até um terço dos jogadores (arredondado para baixo).
+- Distribuição: o telemóvel passa de mão em mão, e cada pessoa vê o seu papel em segredo. Os mafiosos veem quem são os outros mafiosos. No fim, o telemóvel vai para o narrador, que vê a lista de todos.
+- Noite, pela ordem: a máfia escolhe a vítima (nunca um mafioso); o médico escolhe quem salva (pode ser ele próprio, mas não a mesma pessoa duas noites seguidas); o detetive investiga uma pessoa (não ele próprio), e o narrador responde-lhe por gestos se é mafioso.
+- Se o médico ou o detetive já saiu, o narrador lê na mesma a frase e espera uns segundos, para ninguém perceber.
+- Quem é atacado e não é salvo sai. O médico atacado nessa noite ainda salva, e o detetive ainda investiga.
+- Dia: a app diz o que aconteceu e mostra o papel de quem saiu. Conversam com tempo (2, 3 ou 5 minutos; por omissão 3, com pausa e "Votar já"). Votam de mão no ar, e o narrador toca em quem sai, ou em "Ninguém sai" (empate).
+- A cidade ganha quando não há mafiosos vivos. A máfia ganha quando os mafiosos vivos são tantos ou mais do que os outros. Isto verifica-se depois da noite e depois do dia.
+- O narrador pode voltar um passo atrás se se enganar.
+
 ## Pastas
 
 - `index.html`, `app/`: menu e base comum (`comum.js`, estilos, explicação).
@@ -83,7 +96,7 @@ O jogo usa o sensor de movimento. No iPhone, a app pede autorização para o usa
 
 Ficam no navegador (localStorage), com prefixo `suntier.`: preferências, favoritos, recentes e explicações já vistas. O Impostor guarda também as categorias próprias e a última escolha. Os nomes dos jogadores ficam só no sessionStorage: somem ao fechar a app. Se o navegador não deixar gravar, a app continua na memória desta página.
 
-Em Definições, "Apagar dados deste telemóvel" apaga só as chaves desta app (`suntier.`, `jogoImpostor.`, `jogoEspiao.`, `jogoProibida.` e `jogoQuemSou.`), com confirmação. Nunca apaga o resto do domínio, que é partilhado.
+Em Definições, "Apagar dados deste telemóvel" apaga só as chaves desta app (`suntier.`, `jogoImpostor.`, `jogoEspiao.`, `jogoProibida.`, `jogoQuemSou.` e `jogoMafia.`), com confirmação. Nunca apaga o resto do domínio, que é partilhado.
 
 ## Testes
 
@@ -92,4 +105,4 @@ npm install
 npm test
 ```
 
-Ou um a um: `npm run test:logica`, `test:browser`, `test:menu`, `test:explicacao`, `test:offline`, `test:espiao-logica`, `test:espiao`, `test:proibida-logica`, `test:proibida-cartas`, `test:proibida`, `test:quemsou-logica`, `test:quemsou-palavras` e `test:quemsou`. Os testes de browser usam o Edge ou o Chrome instalados. As capturas ficam em `testes/capturas/`.
+Ou um a um: `npm run test:logica`, `test:browser`, `test:menu`, `test:explicacao`, `test:offline`, `test:espiao-logica`, `test:espiao`, `test:proibida-logica`, `test:proibida-cartas`, `test:proibida`, `test:quemsou-logica`, `test:quemsou-palavras`, `test:quemsou`, `test:mafia-logica` e `test:mafia`. Os testes de browser usam o Edge ou o Chrome instalados. As capturas ficam em `testes/capturas/`.

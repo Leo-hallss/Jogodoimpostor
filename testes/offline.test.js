@@ -150,7 +150,7 @@ test('index.html liga o manifest, o favicon e o apple-touch-icon (180)', () => {
 
 test('todos os ficheiros da lista do sw.js existem no disco', () => {
   const lista = listaPrecarga();
-  for (const caminho of ['index.html', 'manifest.webmanifest', 'app/menu.js', 'jogos/lista.js', 'jogos/impostor/index.html', 'jogos/impostor/passos.js', 'jogos/espiao/index.html', 'jogos/espiao/jogo.js', 'jogos/espiao/logica.js', 'jogos/espiao/passos.js', 'jogos/espiao/estilo.css', 'jogos/quem-sou-eu/index.html', 'jogos/quem-sou-eu/jogo.js', 'jogos/quem-sou-eu/logica.js', 'jogos/quem-sou-eu/palavras.js', 'jogos/quem-sou-eu/passos.js', 'jogos/quem-sou-eu/estilo.css']) {
+  for (const caminho of ['index.html', 'manifest.webmanifest', 'app/menu.js', 'jogos/lista.js', 'jogos/impostor/index.html', 'jogos/impostor/passos.js', 'jogos/espiao/index.html', 'jogos/espiao/jogo.js', 'jogos/espiao/logica.js', 'jogos/espiao/passos.js', 'jogos/espiao/estilo.css', 'jogos/quem-sou-eu/index.html', 'jogos/quem-sou-eu/jogo.js', 'jogos/quem-sou-eu/logica.js', 'jogos/quem-sou-eu/palavras.js', 'jogos/quem-sou-eu/passos.js', 'jogos/quem-sou-eu/estilo.css', 'jogos/mafia/index.html', 'jogos/mafia/jogo.js', 'jogos/mafia/logica.js', 'jogos/mafia/passos.js', 'jogos/mafia/estilo.css']) {
     assert.ok(lista.includes(caminho), `${caminho} tem de estar na lista do sw.js`);
   }
   for (const caminho of lista) {
@@ -225,6 +225,11 @@ test('abre o menu, Ver Jogos e o Impostor sem rede', async () => {
     const respostaQuemSou = await menu.goto(base + 'jogos/quem-sou-eu/index.html');
     assert.equal(respostaQuemSou.status(), 200, 'o Quem Sou Eu tem de abrir sem rede');
     assert.match(await menu.title(), /Quem Sou Eu/);
+
+    // 5e. Máfia, nunca visitada nesta sessão: abre só porque está na pré-carga.
+    const respostaMafia = await menu.goto(base + 'jogos/mafia/index.html');
+    assert.equal(respostaMafia.status(), 200, 'a Máfia tem de abrir sem rede');
+    assert.match(await menu.title(), /Máfia/);
 
     // 6. Endereço terminado em "/" também abre sem rede.
     const respostaPasta = await menu.goto(base + 'jogos/impostor/');

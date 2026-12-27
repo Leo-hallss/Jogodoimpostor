@@ -50,6 +50,6 @@ window.SUNTIER_JOGOS = [
     cor: '#ff3b5c',
     jogadores: '7 a 16',
     tipo: 'grupo',
-    estado: 'breve'
+    estado: 'pronto'
   }
 ];

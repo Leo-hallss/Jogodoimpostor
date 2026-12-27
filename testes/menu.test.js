@@ -33,11 +33,25 @@ after(async () => {
   if (browser) await browser.close();
 });
 
-async function nova({ largura = 390, altura = 844, hash = '' } = {}) {
+// Como a Máfia já está pronta, os testes de "em breve" usam este jogo fictício.
+const JOGO_BREVE_TESTE = { id: 'teste-breve', nome: 'Jogo Fictício', frase: 'Só para testar o estado em breve.', icone: '🧪', cor: '#888888', jogadores: '2 a 4', tipo: 'grupo', estado: 'breve' };
+
+// Acrescenta o jogo fictício quando jogos/lista.js define SUNTIER_JOGOS (o menu lê essa lista).
+function injetarBreve(jogo) {
+  let lista;
+  Object.defineProperty(window, 'SUNTIER_JOGOS', {
+    configurable: true,
+    get() { return lista; },
+    set(valor) { lista = Array.isArray(valor) ? valor.concat([jogo]) : valor; }
+  });
+}
+
+async function nova({ largura = 390, altura = 844, hash = '', comBreve = false } = {}) {
   const contexto = await browser.newContext({
     viewport: { width: largura, height: altura },
     locale: 'pt-PT'
   });
+  if (comBreve) await contexto.addInitScript(injetarBreve, JOGO_BREVE_TESTE);
   const page = await contexto.newPage();
   const erros = [];
   page.on('console', (msg) => {
@@ -239,14 +253,14 @@ test('definições persistem e mudam o tema', async () => {
 });
 
 test('jogo em breve não abre', async () => {
-  const { page, erros, contexto } = await nova({ hash: '#jogos' });
+  const { page, erros, contexto } = await nova({ hash: '#jogos', comBreve: true });
   try {
     const antes = page.url();
-    const espiao = cartao(page, 'Máfia');
-    assert.equal(await espiao.locator('a').count(), 0, 'o cartão em breve não tem ligação');
-    assert.equal(await espiao.locator('.etiqueta-breve').textContent(), 'Em breve');
+    const breve = cartao(page, 'Jogo Fictício');
+    assert.equal(await breve.locator('a').count(), 0, 'o cartão em breve não tem ligação');
+    assert.equal(await breve.locator('.etiqueta-breve').textContent(), 'Em breve');
 
-    await espiao.locator('h2').click();
+    await breve.locator('h2').click();
     await page.waitForTimeout(300);
     assert.equal(page.url(), antes, 'clicar num jogo em breve não navega');
     assert.equal(await ecraAtivo(page), 'jogos');
@@ -263,6 +277,18 @@ test('clicar no Impostor vai para jogos/impostor/index.html', async () => {
     await page.locator('a[data-jogo="impostor"]').click();
     await page.waitForURL(/jogos\/impostor\/index\.html$/);
     assert.match(page.url(), /jogos\/impostor\/index\.html$/);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('clicar na Máfia vai para jogos/mafia/index.html', async () => {
+  const { page, erros, contexto } = await nova({ hash: '#jogos' });
+  try {
+    await page.locator('a[data-jogo="mafia"]').click();
+    await page.waitForURL(/jogos\/mafia\/index\.html$/);
+    assert.match(page.url(), /jogos\/mafia\/index\.html$/);
     assert.deepEqual(erros, []);
   } finally {
     await contexto.close();
@@ -292,14 +318,14 @@ test('sem scroll horizontal a 360 px em todos os ecrãs e temas', async () => {
 });
 
 test('sem erros na consola numa passagem completa', async () => {
-  const { page, erros, contexto } = await nova({ hash: '#inicio' });
+  const { page, erros, contexto } = await nova({ hash: '#inicio', comBreve: true });
   try {
     await page.getByRole('button', { name: 'Ver Jogos', exact: true }).click();
     await page.locator('[data-favorito="impostor"]').click();
     await page.locator('[data-filtro="favoritos"]').click();
     await page.locator('[data-filtro="todos"]').click();
     await page.locator('[data-filtro="tipo:grupo"]').click();
-    await cartao(page, 'Máfia').locator('h2').click();
+    await cartao(page, 'Jogo Fictício').locator('h2').click();
     await page.locator('[data-tela="jogos"] [data-voltar]').click();
     await page.getByRole('button', { name: 'Definições', exact: true }).click();
     await page.locator('#interruptor-vibracao').click();

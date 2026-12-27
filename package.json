@@ -17,7 +17,9 @@
     "test:quemsou-logica": "node --test testes/quemsou-logica.test.js",
     "test:quemsou-palavras": "node --test testes/quemsou-palavras.test.js",
     "test:quemsou": "node --test testes/quemsou.test.js",
-    "test": "node --test testes/logica.test.js && node --test testes/browser.test.js && node --test testes/menu.test.js && node --test testes/explicacao.test.js && node --test testes/offline.test.js && node --test testes/espiao-logica.test.js && node --test testes/espiao.test.js && node --test testes/proibida-logica.test.js && node --test testes/proibida-cartas.test.js && node --test testes/proibida.test.js && node --test testes/quemsou-logica.test.js && node --test testes/quemsou-palavras.test.js && node --test testes/quemsou.test.js"
+    "test:mafia-logica": "node --test testes/mafia-logica.test.js",
+    "test:mafia": "node --test testes/mafia.test.js",
+    "test": "node --test testes/logica.test.js && node --test testes/browser.test.js && node --test testes/menu.test.js && node --test testes/explicacao.test.js && node --test testes/offline.test.js && node --test testes/espiao-logica.test.js && node --test testes/espiao.test.js && node --test testes/proibida-logica.test.js && node --test testes/proibida-cartas.test.js && node --test testes/proibida.test.js && node --test testes/quemsou-logica.test.js && node --test testes/quemsou-palavras.test.js && node --test testes/quemsou.test.js && node --test testes/mafia-logica.test.js && node --test testes/mafia.test.js"
   },
   "keywords": [],
   "author": "",
