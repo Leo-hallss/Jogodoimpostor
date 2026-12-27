@@ -286,6 +286,59 @@ test('cancelar o palpite volta à ronda e o relógio fica parado durante o palpi
   }
 });
 
+// Simula navigator.wakeLock (ver menu.test.js); aqui só interessa se o ecrã está preso.
+function instalarSimuladorEcra() {
+  const est = { pedidos: 0, soltos: 0, vivos: [] };
+  window.__ecra = est;
+  Object.defineProperty(est, 'ativo', { get() { return est.vivos.length > 0; } });
+  Object.defineProperty(navigator, 'wakeLock', {
+    configurable: true,
+    value: {
+      request() {
+        est.pedidos += 1;
+        return Promise.resolve({
+          addEventListener() {},
+          release() { est.soltos += 1; est.vivos.pop(); return Promise.resolve(); }
+        }).then((s) => { est.vivos.push(s); return s; });
+      }
+    }
+  });
+}
+
+async function estadoEcra(page) {
+  return page.evaluate(() => ({ pedidos: __ecra.pedidos, soltos: __ecra.soltos, ativo: __ecra.ativo }));
+}
+
+test('ecrã fica ligado só com o relógio a correr: pausa, palpite, fim do tempo e cancelar', async () => {
+  const { page, erros, contexto } = await nova();
+  try {
+    await page.evaluate(instalarSimuladorEcra);
+    await iniciarRonda(page, TRES, 3);
+    await page.waitForTimeout(30);
+    assert.equal((await estadoEcra(page)).ativo, true, 'a correr: ecrã ligado');
+
+    await botao(page, 'Pausar').click();
+    assert.equal((await estadoEcra(page)).ativo, false, 'em pausa: ecrã livre');
+
+    await botao(page, 'Continuar').click();
+    assert.equal((await estadoEcra(page)).ativo, true, 'a retomar: ecrã ligado');
+
+    await botao(page, 'Sou o espião: adivinhar o local').click();
+    assert.equal((await estadoEcra(page)).ativo, false, 'no palpite: ecrã livre');
+
+    await botao(page, 'Cancelar').click();
+    assert.equal((await estadoEcra(page)).ativo, true, 'ao cancelar o palpite: ecrã ligado');
+
+    await avancar(page, 181000);
+    assert.equal(await titulo(page), 'O tempo acabou');
+    assert.equal((await estadoEcra(page)).ativo, false, 'no fim do tempo: ecrã livre');
+    assert.equal((await estadoEcra(page)).pedidos, 3);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
 /* ---------- Tempo e pausa ---------- */
 
 test('aos 10 s avisa, no fim toca e segue para a votação com um toque', async () => {

@@ -11,7 +11,10 @@
     "test:offline": "node --test testes/offline.test.js",
     "test:espiao-logica": "node --test testes/espiao-logica.test.js",
     "test:espiao": "node --test testes/espiao.test.js",
-    "test": "node --test testes/logica.test.js && node --test testes/browser.test.js && node --test testes/menu.test.js && node --test testes/explicacao.test.js && node --test testes/offline.test.js && node --test testes/espiao-logica.test.js && node --test testes/espiao.test.js"
+    "test:proibida-logica": "node --test testes/proibida-logica.test.js",
+    "test:proibida-cartas": "node --test testes/proibida-cartas.test.js",
+    "test:proibida": "node --test testes/proibida.test.js",
+    "test": "node --test testes/logica.test.js && node --test testes/browser.test.js && node --test testes/menu.test.js && node --test testes/explicacao.test.js && node --test testes/offline.test.js && node --test testes/espiao-logica.test.js && node --test testes/espiao.test.js && node --test testes/proibida-logica.test.js && node --test testes/proibida-cartas.test.js && node --test testes/proibida.test.js"
   },
   "keywords": [],
   "author": "",

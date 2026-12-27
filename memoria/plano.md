@@ -51,7 +51,7 @@ Filmes e séries
 
 # Próximo: app SuntierGames
 
-Estado: F1 e F2 (Espião) concluídas, app chama-se GatherPlay. Publicada em https://leo-hallss.github.io/Jogodoimpostor/ (o Pages publica o ramo main). Próximo: F3 (Palavra Proibida).
+Estado: GatherPlay publicada em https://leo-hallss.github.io/Jogodoimpostor/ com Impostor, Espião e Palavra Proibida (o Pages publica o ramo main). Próximo: F4 (Quem Sou Eu?) ou F5 (Máfia), à escolha do utilizador.
 
 Decidido pelo utilizador:
 - App web por link, instalável e sem internet. Link em GitHub Pages (remoto já existe: Leo-hallss/Jogodoimpostor).
@@ -77,7 +77,8 @@ Decidido pelo utilizador:
 - [x] F1c. Instalação e uso sem internet (manifest, sw.js, ícones). Pronto quando: um teste abre menu e Impostor com a rede desligada.
 - [x] F1d. Conferência: todos os testes, capturas vistas, LEIA-ME atualizado. Depois o utilizador testa.
 - [x] F2. Espião (etapas em baixo).
-- [ ] F3 a F5. Palavra Proibida, Quem Sou Eu?, Máfia, um de cada vez.
+- [x] F3. Palavra Proibida.
+- [ ] F4 e F5. Quem Sou Eu? e Máfia, um de cada vez.
 - [x] F6. GitHub Pages ativo a partir do `main`. Publicar = avançar `main` para o `suntiergames`.
 
 ## Contrato técnico (F1)
@@ -146,3 +147,31 @@ Contrato de `jogos/espiao/logica.js`: `window.LogicaEspiao` (sem DOM; aceita `al
 - `sortear({ jogadores, usados, aleatorio })` -> `{ espiao, local, listaLocais, primeiro, usados }`
 - `apurarPalpite(partida, local)` -> `{ vencedor: 'espiao'|'grupo', motivo: 'palpite-certo'|'palpite-errado' }`
 - `validarVotos(jogadores, candidatos, votos)`, `apurarVotos({ partida, jogadores, votos, votos2 })` -> `{ estado: 'segunda-volta', empatados, contagem }` ou `{ estado: 'fim', vencedor, motivo: 'apanhado'|'inocente'|'empate', acusado, contagem }`
+
+## F3: Palavra Proibida (laranja #ff9f1c)
+
+Etapas:
+- [x] F3a. `jogos/palavra-proibida/logica.js` e `testes/proibida-logica.test.js`.
+- [x] F3b. `jogos/palavra-proibida/cartas.js` (200 cartas) e `testes/proibida-cartas.test.js`.
+- [x] F3c. Interface, explicação e testes no navegador; lista 'pronto', sw.js, package.json, LEIA-ME, prefixo `jogoProibida.` em apagarDados. Ecrã sempre ligado durante a vez (e na ronda do Espião).
+- [x] F3d. Conferência pelo orquestrador, publicar no `main` e mandar o link.
+
+Regras em detalhe (* = decidido pelo orquestrador; dizer ao utilizador):
+- 4 ou mais jogadores (*máx. 20), 2 equipas: *Laranja e Azul, sorteadas e equilibradas; dá para trocar pessoas de equipa; mínimo 2 em cada.
+- *Uma ronda = uma vez de cada equipa. 3, 5 ou 7 rondas (*por omissão 3). A equipa que começa é sorteada. Quem dá pistas vai rodando dentro da equipa.
+- Vez de 60 s: Acertou +1, Erro -1 (o adversário ao lado vigia o ecrã e toca), Passar 0 e no máximo 3 por vez. A pontuação pode ser negativa.
+- *A carta que está no ecrã quando o tempo acaba não conta.
+- *No fim da vez, resumo das cartas, onde se pode corrigir cada resultado antes de confirmar.
+- *Empate no fim: ronda de desempate, repetida até alguém ganhar.
+- *As cartas não se repetem até saírem todas, mesmo entre partidas.
+
+Contrato de `cartas.js`: `window.CARTAS_PROIBIDA = [{ p: 'Praia', x: ['areia','mar','sol','verão','toalha'] }, ...]`
+
+Contrato de `logica.js`: `window.LogicaProibida` (sem DOM, estado imutável, `aleatorio(max)` opcional, por omissão crypto)
+- `MIN_JOGADORES` 4, `MAX_JOGADORES` 20, `MAX_NOME` 20, `RONDAS` [3,5,7], `SEGUNDOS` 60, `MAX_PASSAR` 3, `EQUIPAS` ['Laranja','Azul']
+- `validarNomes(lista)` -> `{ ok, erros, nomes }`; `sortearEquipas(nomes, aleatorio)` -> `[[...],[...]]`; `validarEquipas(equipas)` -> `{ ok, erros }`
+- `criarPartida({ equipas, rondas, aleatorio })` -> partida `{ equipas, rondas, comeca, vez, pontos: [0,0], historico: [] }`
+- `vezAtual(partida)` -> `{ equipa, ronda, desempate, pista, vigia }` (vigia: adversário sugerido, também rotativo)
+- `baralho({ cartas, usadas, aleatorio })` -> `{ tirar() -> carta, usadas() -> [palavras] }`
+- `novaVez()` -> `{ jogadas: [], passagens: 0 }`; `jogar(vez, carta, 'certo'|'erro'|'passar')` -> vez nova (lança erro na 4.ª passagem); `corrigir(vez, indice, resultado)`; `pontosDaVez(vez)`
+- `fecharVez(partida, vez)` -> partida nova; `estado(partida)` -> `{ fim, vencedor: 0|1|null, desempate }`

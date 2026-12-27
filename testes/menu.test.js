@@ -242,7 +242,7 @@ test('jogo em breve não abre', async () => {
   const { page, erros, contexto } = await nova({ hash: '#jogos' });
   try {
     const antes = page.url();
-    const espiao = cartao(page, 'Palavra Proibida');
+    const espiao = cartao(page, 'Máfia');
     assert.equal(await espiao.locator('a').count(), 0, 'o cartão em breve não tem ligação');
     assert.equal(await espiao.locator('.etiqueta-breve').textContent(), 'Em breve');
 
@@ -299,7 +299,7 @@ test('sem erros na consola numa passagem completa', async () => {
     await page.locator('[data-filtro="favoritos"]').click();
     await page.locator('[data-filtro="todos"]').click();
     await page.locator('[data-filtro="tipo:grupo"]').click();
-    await cartao(page, 'Palavra Proibida').locator('h2').click();
+    await cartao(page, 'Máfia').locator('h2').click();
     await page.locator('[data-tela="jogos"] [data-voltar]').click();
     await page.getByRole('button', { name: 'Definições', exact: true }).click();
     await page.locator('#interruptor-vibracao').click();
@@ -431,6 +431,7 @@ test('apagar dados: cancelar e Escape não apagam; apagar tudo só limpa as chav
       localStorage.setItem('suntier.prefs', JSON.stringify({ som: true, vibracao: true, tema: 'claro' }));
       localStorage.setItem('jogoImpostor.categorias', JSON.stringify([]));
       localStorage.setItem('jogoEspiao.partida', JSON.stringify({ x: 1 }));
+      localStorage.setItem('jogoProibida.partida', JSON.stringify({ x: 1 }));
       localStorage.setItem('outraApp.x', 'fica');
       sessionStorage.setItem('jogoImpostor.jogadores', JSON.stringify(['Ana']));
     });
@@ -468,13 +469,144 @@ test('apagar dados: cancelar e Escape não apagam; apagar tudo só limpa as chav
     await caixa.waitFor({ state: 'visible' });
     await page.getByRole('button', { name: 'Apagar tudo', exact: true }).click();
     await caixa.waitFor({ state: 'hidden' });
-    for (const chave of ['suntier.favoritos', 'suntier.prefs', 'jogoImpostor.categorias', 'jogoEspiao.partida', 'jogoImpostor.jogadores']) {
+    for (const chave of ['suntier.favoritos', 'suntier.prefs', 'jogoImpostor.categorias', 'jogoEspiao.partida', 'jogoProibida.partida', 'jogoImpostor.jogadores']) {
       assert.equal(await existe(chave), false, chave + ' tem de ser apagada');
     }
     assert.equal(await page.evaluate(() => localStorage.getItem('outraApp.x')), 'fica', 'uma chave alheia fica');
     assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-tema')), 'neon', 'o tema volta ao omisso');
     assert.equal(await page.locator('#estado-apagar').textContent(), 'Dados apagados deste telemóvel.');
     assert.equal(await page.locator('#estado-apagar').isVisible(), true);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+// Simula navigator.wakeLock: conta pedidos e largadas, e deixa a página perder o ecrã ou segurar um pedido.
+function instalarSimuladorEcra() {
+  const est = { pedidos: 0, soltos: 0, vivos: [], pendentes: [], segurar: false };
+  window.__ecra = est;
+  Object.defineProperty(est, 'ativo', { get() { return est.vivos.length > 0; } });
+  function sentinela() {
+    const s = new EventTarget();
+    s.liberto = false;
+    s.release = function () {
+      if (!s.liberto) {
+        s.liberto = true;
+        est.soltos += 1;
+        est.vivos = est.vivos.filter((x) => x !== s);
+        s.dispatchEvent(new Event('release'));
+      }
+      return Promise.resolve();
+    };
+    return s;
+  }
+  // O sistema larga o ecrã sozinho (ex.: página escondida).
+  est.perder = function () {
+    est.vivos.slice().forEach((s) => {
+      s.liberto = true;
+      est.vivos = est.vivos.filter((x) => x !== s);
+      s.dispatchEvent(new Event('release'));
+    });
+  };
+  est.entregarPendentes = function () { est.pendentes.splice(0).forEach((f) => f()); };
+  Object.defineProperty(navigator, 'wakeLock', {
+    configurable: true,
+    value: {
+      request() {
+        est.pedidos += 1;
+        return new Promise((resolve) => {
+          const entregar = () => {
+            const s = sentinela();
+            est.vivos.push(s);
+            resolve(s);
+          };
+          if (est.segurar) est.pendentes.push(entregar); else entregar();
+        });
+      }
+    }
+  });
+}
+
+async function estadoEcra(page) {
+  return page.evaluate(() => ({ pedidos: __ecra.pedidos, soltos: __ecra.soltos, ativo: __ecra.ativo }));
+}
+
+test('manterAcordado: pede ao ligar, não duplica pedidos e larga ao desligar', async () => {
+  const { page, erros, contexto } = await nova();
+  try {
+    await page.evaluate(instalarSimuladorEcra);
+    await page.evaluate(() => {
+      window.Suntier.manterAcordado(true);
+      window.Suntier.manterAcordado(true);
+      window.Suntier.manterAcordado(true);
+    });
+    await page.waitForTimeout(30);
+    assert.deepEqual(await estadoEcra(page), { pedidos: 1, soltos: 0, ativo: true });
+    await page.evaluate(() => window.Suntier.manterAcordado(false));
+    assert.deepEqual(await estadoEcra(page), { pedidos: 1, soltos: 1, ativo: false });
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('manterAcordado: volta a pedir ao regressar à página, se ainda estiver ligado', async () => {
+  const { page, erros, contexto } = await nova();
+  try {
+    await page.evaluate(instalarSimuladorEcra);
+    await page.evaluate(() => window.Suntier.manterAcordado(true));
+    await page.evaluate(() => __ecra.perder());
+    assert.deepEqual(await estadoEcra(page), { pedidos: 1, soltos: 0, ativo: false });
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForTimeout(30);
+    assert.deepEqual(await estadoEcra(page), { pedidos: 2, soltos: 0, ativo: true });
+    await page.evaluate(() => window.Suntier.manterAcordado(false));
+    assert.deepEqual(await estadoEcra(page), { pedidos: 2, soltos: 1, ativo: false });
+    // Desligado: voltar a ficar visível não pede nada.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForTimeout(30);
+    assert.equal((await estadoEcra(page)).pedidos, 2);
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('manterAcordado: desligar durante um pedido pendente larga o ecrã ao chegar; ligar de novo não duplica', async () => {
+  const { page, erros, contexto } = await nova();
+  try {
+    await page.evaluate(instalarSimuladorEcra);
+    await page.evaluate(() => { __ecra.segurar = true; window.Suntier.manterAcordado(true); window.Suntier.manterAcordado(false); });
+    assert.deepEqual(await estadoEcra(page), { pedidos: 1, soltos: 0, ativo: false });
+    await page.evaluate(() => __ecra.entregarPendentes());
+    await page.waitForTimeout(30);
+    assert.deepEqual(await estadoEcra(page), { pedidos: 1, soltos: 1, ativo: false });
+
+    await page.evaluate(() => { window.Suntier.manterAcordado(true); window.Suntier.manterAcordado(false); window.Suntier.manterAcordado(true); });
+    assert.equal((await estadoEcra(page)).pedidos, 2);
+    await page.evaluate(() => __ecra.entregarPendentes());
+    await page.waitForTimeout(30);
+    assert.deepEqual(await estadoEcra(page), { pedidos: 2, soltos: 1, ativo: true });
+    await page.evaluate(() => window.Suntier.manterAcordado(false));
+    assert.deepEqual(erros, []);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('manterAcordado: sem a API, ou com pedido recusado, não dá erro', async () => {
+  const { page, erros, contexto } = await nova();
+  try {
+    await page.evaluate(() => Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: undefined }));
+    await page.evaluate(() => { window.Suntier.manterAcordado(true); window.Suntier.manterAcordado(false); });
+    await page.evaluate(() => Object.defineProperty(navigator, 'wakeLock', {
+      configurable: true,
+      value: { request() { return Promise.reject(new Error('negado')); } }
+    }));
+    await page.evaluate(() => window.Suntier.manterAcordado(true));
+    await page.waitForTimeout(30);
+    await page.evaluate(() => window.Suntier.manterAcordado(false));
     assert.deepEqual(erros, []);
   } finally {
     await contexto.close();

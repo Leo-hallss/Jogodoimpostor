@@ -192,7 +192,7 @@
   }
 
   // Só se apagam chaves desta app. O domínio github.io é partilhado, por isso nunca se usa clear().
-  var PREFIXOS_APP = ['suntier.', 'jogoImpostor.', 'jogoEspiao.'];
+  var PREFIXOS_APP = ['suntier.', 'jogoImpostor.', 'jogoEspiao.', 'jogoProibida.'];
 
   function apagarChavesDaApp(nomeArmazenamento) {
     try {
@@ -219,6 +219,62 @@
     return true;
   }
 
+  // Ecrã sempre ligado (Screen Wake Lock). Pede ao ligar e larga ao desligar.
+  // Ao voltar a página a estar visível, pede outra vez se ainda estiver ligado (o sistema larga o ecrã ao esconder a página).
+  // Falhas e a falta da API são ignoradas. Não duplica pedidos: se já há um pedido pendente ou um ecrã preso, não faz nada.
+  var ecraPreso = null;      // WakeLockSentinel atual
+  var ecraPendente = false;  // há um pedido à espera de resposta
+  var ecraDesejado = false;  // quem chamou pediu o ecrã ligado
+
+  function soltarEcra(sentinela) {
+    try {
+      if (sentinela && typeof sentinela.release === 'function') {
+        var p = sentinela.release();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {
+      // Já largado: ignora.
+    }
+  }
+
+  function pedirEcra() {
+    if (!ecraDesejado || ecraPreso || ecraPendente) return;
+    try {
+      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+      ecraPendente = true;
+      navigator.wakeLock.request('screen').then(function (sentinela) {
+        ecraPendente = false;
+        // Se entretanto se desligou, larga logo o que acabou de chegar.
+        if (!ecraDesejado) { soltarEcra(sentinela); return; }
+        ecraPreso = sentinela;
+        sentinela.addEventListener('release', function () {
+          if (ecraPreso === sentinela) ecraPreso = null;
+        });
+      }).catch(function () {
+        ecraPendente = false;
+      });
+    } catch (e) {
+      ecraPendente = false;
+    }
+  }
+
+  function manterAcordado(ligar) {
+    ecraDesejado = !!ligar;
+    if (!ecraDesejado) {
+      var atual = ecraPreso;
+      ecraPreso = null;
+      soltarEcra(atual);
+      return;
+    }
+    pedirEcra();
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') pedirEcra();
+    });
+  }
+
   window.Suntier = {
     prefs: prefs,
     guardarPrefs: guardarPrefs,
@@ -231,7 +287,8 @@
     marcarExplicacaoVista: marcarExplicacaoVista,
     som: som,
     vibrar: vibrar,
-    apagarDados: apagarDados
+    apagarDados: apagarDados,
+    manterAcordado: manterAcordado
   };
 
   // Regista o service worker (sw.js na raiz da app). O caminho sai do endereço

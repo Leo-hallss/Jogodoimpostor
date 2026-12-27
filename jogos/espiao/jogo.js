@@ -127,6 +127,11 @@
 
   /* ---------- Relógio ---------- */
 
+  // Ecrã sempre ligado enquanto o relógio corre (Suntier.manterAcordado, em app/comum.js).
+  function manterEcra(ligar) {
+    if (globalThis.Suntier && typeof Suntier.manterAcordado === 'function') Suntier.manterAcordado(ligar);
+  }
+
   function tempoRestante() {
     return relogio.correr ? Math.max(0, relogio.fim - Date.now()) : relogio.restante;
   }
@@ -142,6 +147,7 @@
     if (relogio.correr || relogio.restante <= 0) return;
     relogio.fim = Date.now() + relogio.restante;
     relogio.correr = true;
+    manterEcra(true);
     pararTick();
     relogio.id = setInterval(tick, TICK_MS);
     tick();
@@ -149,6 +155,7 @@
 
   // Devolve true se o relógio estava a correr (para saber se deve retomar).
   function parar() {
+    manterEcra(false);
     if (!relogio.correr) return false;
     relogio.restante = Math.max(0, relogio.fim - Date.now());
     relogio.correr = false;
@@ -742,6 +749,9 @@
     S.ecra = 'inicio';
     desenhar();
   });
+
+  // Ao sair da página, larga o ecrã.
+  window.addEventListener('pagehide', function () { manterEcra(false); });
 
   S.jogadores = lerSessao();
   S.usados = lerUsados();

@@ -1,0 +1,417 @@
+/* Estilo da Palavra Proibida. Usa as variáveis de app/estilo.css; a cor do jogo vem de --cor (laranja). Sem recursos externos. */
+
+:root {
+  --texto-acento: var(--cor);
+  --laranja: #ff9f1c;
+  --azul: #4da3ff;
+  --laranja-texto: #ff9f1c;
+  --azul-texto: #4da3ff;
+  --verde: #1f9d55;
+  --vermelho: #d7263d;
+}
+[data-tema="claro"] {
+  --texto-acento: #a35200;
+  --laranja-texto: #a35200;
+  --azul-texto: #1557b0;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 8.5vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--texto-acento);
+  overflow-wrap: anywhere;
+}
+h2 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--texto-suave); }
+p { margin: 0; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+.ajuda { color: var(--texto-suave); font-size: 0.95rem; }
+.rotulo {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.erro {
+  padding: 10px 14px;
+  border: 2px solid var(--erro);
+  border-radius: var(--raio);
+  color: var(--erro);
+  font-weight: 700;
+}
+
+.pagina { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* Equipas: cada equipa tem a sua cor e o seu nome escrito */
+
+.pp-eq-laranja { --eq: var(--laranja); --eq-texto: var(--laranja-texto); }
+.pp-eq-azul { --eq: var(--azul); --eq-texto: var(--azul-texto); }
+
+.pp-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--eq);
+  color: #12091f;
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+/* Início */
+
+.pp-linha { display: flex; gap: 8px; min-width: 0; }
+.pp-linha input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--linha);
+  border-radius: 14px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.05rem;
+}
+.pp-pequeno { width: auto; min-width: 112px; min-height: 52px; padding: 0 12px; }
+.pp-nomes { display: flex; flex-direction: column; gap: 8px; }
+.pp-nomes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--cartao);
+  min-width: 0;
+}
+.pp-nomes .nome { flex: 1 1 auto; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.pp-nomes .botao-secundario { width: auto; min-width: 112px; min-height: 44px; padding: 0 12px; }
+.pp-rondas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pp-rondas .botao-secundario { min-height: 52px; padding: 0 6px; font-size: 1rem; }
+.pp-rondas [aria-pressed="true"] {
+  background: var(--cor);
+  border-color: var(--cor);
+  color: var(--sobre-cor);
+}
+
+/* Equipas */
+
+.pp-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pp-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid var(--eq);
+  border-radius: var(--raio);
+  background: var(--cartao);
+}
+.pp-eq-titulo { font-size: 1rem; font-weight: 900; color: var(--eq-texto); overflow-wrap: anywhere; }
+.pp-lista-nomes { display: flex; flex-direction: column; gap: 6px; }
+.pp-nome-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 2px solid var(--eq);
+  border-radius: 12px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.pp-acoes { display: flex; flex-direction: column; gap: 10px; }
+.pp-razao {
+  padding: 10px 12px;
+  border: 2px solid var(--erro);
+  border-radius: var(--raio);
+  color: var(--erro);
+  font-weight: 700;
+}
+
+/* Preparar a vez */
+
+.pp-frase { font-size: 1.05rem; overflow-wrap: anywhere; }
+.pp-frase b { color: var(--texto-acento); }
+.pp-placar { font-weight: 800; color: var(--texto-suave); }
+
+/* Jogar: tudo tem de caber em 360x640 */
+
+.pp-jogar { display: flex; flex-direction: column; gap: 8px; }
+.pp-topo-jogo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+}
+.pp-relogio {
+  margin: 0;
+  font-size: clamp(2.2rem, 11vw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-acento);
+  text-shadow: var(--brilho);
+}
+.pp-relogio.alerta { color: var(--erro); }
+.pp-pausa { width: auto; min-width: 104px; min-height: 48px; padding: 0 14px; }
+.pp-linha-vez {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 28px;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.pp-aviso { color: var(--erro); font-weight: 900; }
+.pp-palavra {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+  padding: 8px 12px;
+  border: 2px solid var(--cor);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  box-shadow: var(--sombra);
+  text-align: center;
+  font-size: clamp(1.9rem, 9vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.08;
+  color: var(--texto-acento);
+  text-shadow: var(--brilho);
+  overflow-wrap: anywhere;
+}
+.pp-proibidas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pp-proibidas li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 10px;
+  border: 2px solid var(--erro);
+  border-radius: 12px;
+  background: var(--cartao);
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.pp-proibidas li::before {
+  content: "\2298";
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--erro);
+}
+.pp-proibidas li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pp-respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pp-respostas .botao { min-height: 68px; font-size: 1.3rem; }
+.pp-acertou {
+  background: var(--verde);
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--verde), 0 8px 20px -10px var(--verde);
+}
+.pp-erro {
+  background: var(--vermelho);
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--vermelho), 0 8px 20px -10px var(--vermelho);
+}
+.pp-passar { min-height: 52px; }
+
+/* Resumo da vez */
+
+.pp-lista-resumo { display: flex; flex-direction: column; gap: 8px; }
+.pp-linha-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--cartao);
+}
+.pp-linha-palavra { font-weight: 900; font-size: 1.05rem; overflow-wrap: anywhere; }
+.pp-escolhas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pp-escolha { min-height: 44px; padding: 0 4px; font-size: 0.92rem; }
+.pp-escolha[aria-pressed="true"] {
+  background: var(--cor);
+  border-color: var(--cor);
+  color: var(--sobre-cor);
+}
+.pp-meio {
+  padding: 10px 12px;
+  border: 2px dashed var(--cor);
+  border-radius: var(--raio);
+  font-weight: 700;
+}
+.pp-total {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--texto-acento);
+  text-align: center;
+}
+
+/* Resultado */
+
+.pp-vencedor {
+  font-size: clamp(1.8rem, 9vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--texto-acento);
+  text-shadow: var(--brilho);
+  overflow-wrap: anywhere;
+}
+.pp-placar-final { font-size: 1.2rem; font-weight: 800; }
+.pp-tabela { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
+.pp-tabela caption { text-align: left; padding-bottom: 6px; }
+.pp-tabela th, .pp-tabela td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+}
+
+/* Cenas da explicação (jogos/palavra-proibida/passos.js) */
+
+.pp-cena {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 190px;
+  padding: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+.pp-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pp-coluna-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  border: 2px solid var(--eq);
+  border-radius: 14px;
+}
+.pp-coluna-demo .pp-eq-titulo { font-size: 13px; text-align: center; }
+.pp-chip-demo {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--eq);
+  background: var(--cartao);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pp-cartao-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 2px solid var(--cor);
+  border-radius: 14px;
+  background: var(--cartao);
+  text-align: center;
+}
+.pp-rotulo-demo { font-size: 12px; font-weight: 800; color: var(--texto-suave); }
+.pp-palavra-demo { font-size: 1.6rem; font-weight: 900; color: var(--texto-acento); }
+.pp-lista-demo { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.pp-lista-demo li {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border: 1px solid var(--erro);
+  border-radius: 999px;
+}
+.pp-lista-demo li::before { content: "\2298 "; color: var(--erro); }
+.pp-balao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 2px solid var(--linha);
+  border-radius: 14px;
+  background: var(--cartao);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pp-balao-direita { align-self: flex-end; }
+.pp-balao.pp-certo { border-color: var(--verde); }
+.pp-balao.pp-errado { border-color: var(--vermelho); }
+.pp-marca { font-size: 12px; font-weight: 900; }
+.pp-balao.pp-certo .pp-marca { color: var(--verde); }
+.pp-balao.pp-errado .pp-marca { color: var(--vermelho); }
+.pp-linha-demo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pp-botao-demo {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--vermelho);
+  color: #fff;
+  font-weight: 900;
+}
+.pp-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pp-badge { padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 900; }
+.pp-certo-badge { background: var(--verde); color: #fff; }
+.pp-errado-badge { background: var(--vermelho); color: #fff; }
+.pp-passar-badge { background: var(--cartao); color: var(--texto); border: 2px solid var(--linha); }
+.pp-barra-linha { display: flex; align-items: center; gap: 8px; }
+.pp-barra-nome { width: 96px; font-size: 13px; font-weight: 800; }
+.pp-barra-fundo {
+  flex: 1 1 auto;
+  height: 18px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--cartao);
+}
+.pp-barra-cheia { height: 100%; background: var(--eq); }
+.pp-selo {
+  align-self: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--cor);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+
+/* Animações: com prefers-reduced-motion as cenas ficam no estado final, que também se entende */
+
+.pp-entrar { animation: pp-entrar 0.6s ease both; animation-delay: var(--d, 0s); }
+.pp-pulsar { animation: pp-pulsar 1.2s ease-in-out var(--d, 0s) 2; }
+.pp-crescer { transform-origin: left center; animation: pp-crescer 1s ease var(--d, 0s) both; }
+@keyframes pp-entrar {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pp-pulsar {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@keyframes pp-crescer {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-entrar, .pp-pulsar, .pp-crescer { animation: none !important; }
+}

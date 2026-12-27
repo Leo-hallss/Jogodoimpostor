@@ -28,9 +28,9 @@ window.SUNTIER_JOGOS = [
     frase: 'Faz a tua equipa adivinhar a palavra sem usares as proibidas.',
     icone: '🚫',
     cor: '#ff9f1c',
-    jogadores: '4 ou mais',
+    jogadores: '4 a 20',
     tipo: 'grupo',
-    estado: 'breve'
+    estado: 'pronto'
   },
   {
     id: 'quem-sou-eu',

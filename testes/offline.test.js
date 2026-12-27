@@ -216,6 +216,11 @@ test('abre o menu, Ver Jogos e o Impostor sem rede', async () => {
     assert.equal(respostaEspiao.status(), 200, 'o Espião tem de abrir sem rede');
     assert.match(await menu.title(), /Espião/);
 
+    // 5c. Palavra Proibida, nunca visitada nesta sessão: abre só porque está na pré-carga.
+    const respostaProibida = await menu.goto(base + 'jogos/palavra-proibida/index.html');
+    assert.equal(respostaProibida.status(), 200, 'a Palavra Proibida tem de abrir sem rede');
+    assert.match(await menu.title(), /Proibida/);
+
     // 6. Endereço terminado em "/" também abre sem rede.
     const respostaPasta = await menu.goto(base + 'jogos/impostor/');
     assert.equal(respostaPasta.status(), 200, 'um endereço terminado em "/" abre sem rede');
