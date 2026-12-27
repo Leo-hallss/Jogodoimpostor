@@ -192,7 +192,7 @@
   }
 
   // Só se apagam chaves desta app. O domínio github.io é partilhado, por isso nunca se usa clear().
-  var PREFIXOS_APP = ['suntier.', 'jogoImpostor.', 'jogoEspiao.', 'jogoProibida.'];
+  var PREFIXOS_APP = ['suntier.', 'jogoImpostor.', 'jogoEspiao.', 'jogoProibida.', 'jogoQuemSou.'];
 
   function apagarChavesDaApp(nomeArmazenamento) {
     try {

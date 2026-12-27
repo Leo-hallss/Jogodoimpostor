@@ -9,7 +9,7 @@ Coleção de jogos para grupo, num só telemóvel. Funciona no navegador e pode 
 
 ## Jogos
 
-- Pronto: Impostor, Espião (3 a 12 jogadores) e Palavra Proibida (4 a 20 jogadores).
+- Pronto: Impostor, Espião (3 a 12 jogadores), Palavra Proibida (4 a 20 jogadores) e Quem Sou Eu? (2 a 20 jogadores).
 - Em breve: os restantes aparecem em "Ver Jogos" como "Em breve" e ainda não abrem.
 
 ## Como se joga o Impostor
@@ -49,6 +49,21 @@ Jogo de grupo, num só telemóvel, em duas equipas: Laranja e Azul. A app sortei
 
 Enquanto a vez corre, o ecrã fica sempre ligado.
 
+## Como se joga o Quem Sou Eu?
+
+Jogo para 2 ou mais pessoas, cada uma por si, num só telemóvel. Cada pessoa tem o telemóvel na testa, com o ecrã virado para fora, e os outros dão pistas sobre a palavra que ela não vê.
+
+- Cada ronda, todos jogam uma vez, de 60 segundos. A ordem é sorteada. Há 1, 2 ou 3 rondas (por omissão, 1).
+- Só começa quando o telemóvel está na vertical: conta 3, 2, 1 e aparece a palavra.
+- Inclinar para baixo (ecrã virado para o chão) = acertou, +1. Inclinar para cima (ecrã virado para o teto) = passa, 0. As passagens não têm limite.
+- Para sair a palavra seguinte, é preciso voltar à vertical.
+- A palavra que está no ecrã quando o tempo acaba não conta.
+- No fim há um resumo das palavras, onde podes corrigir cada resultado antes de confirmar.
+- Empate no primeiro lugar: vitória partilhada.
+- Seis temas à escolha, todos ligados por omissão. As palavras não se repetem até saírem todas.
+
+O jogo usa o sensor de movimento. No iPhone, a app pede autorização para o usar, e só funciona por https. Sem sensor, ou se a autorização for recusada, não há inclinação: aparecem os botões "Acertou" e "Passar". Com sensor, não há botões.
+
 ## Pastas
 
 - `index.html`, `app/`: menu e base comum (`comum.js`, estilos, explicação).
@@ -68,7 +83,7 @@ Enquanto a vez corre, o ecrã fica sempre ligado.
 
 Ficam no navegador (localStorage), com prefixo `suntier.`: preferências, favoritos, recentes e explicações já vistas. O Impostor guarda também as categorias próprias e a última escolha. Os nomes dos jogadores ficam só no sessionStorage: somem ao fechar a app. Se o navegador não deixar gravar, a app continua na memória desta página.
 
-Em Definições, "Apagar dados deste telemóvel" apaga só as chaves desta app (`suntier.`, `jogoImpostor.`, `jogoEspiao.` e `jogoProibida.`), com confirmação. Nunca apaga o resto do domínio, que é partilhado.
+Em Definições, "Apagar dados deste telemóvel" apaga só as chaves desta app (`suntier.`, `jogoImpostor.`, `jogoEspiao.`, `jogoProibida.` e `jogoQuemSou.`), com confirmação. Nunca apaga o resto do domínio, que é partilhado.
 
 ## Testes
 
@@ -77,4 +92,4 @@ npm install
 npm test
 ```
 
-Ou um a um: `npm run test:logica`, `test:browser`, `test:menu`, `test:explicacao`, `test:offline`, `test:espiao-logica`, `test:espiao`, `test:proibida-logica`, `test:proibida-cartas` e `test:proibida`. Os testes de browser usam o Edge ou o Chrome instalados. As capturas ficam em `testes/capturas/`.
+Ou um a um: `npm run test:logica`, `test:browser`, `test:menu`, `test:explicacao`, `test:offline`, `test:espiao-logica`, `test:espiao`, `test:proibida-logica`, `test:proibida-cartas`, `test:proibida`, `test:quemsou-logica`, `test:quemsou-palavras` e `test:quemsou`. Os testes de browser usam o Edge ou o Chrome instalados. As capturas ficam em `testes/capturas/`.

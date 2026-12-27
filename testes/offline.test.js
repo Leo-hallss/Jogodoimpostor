@@ -150,7 +150,7 @@ test('index.html liga o manifest, o favicon e o apple-touch-icon (180)', () => {
 
 test('todos os ficheiros da lista do sw.js existem no disco', () => {
   const lista = listaPrecarga();
-  for (const caminho of ['index.html', 'manifest.webmanifest', 'app/menu.js', 'jogos/lista.js', 'jogos/impostor/index.html', 'jogos/impostor/passos.js', 'jogos/espiao/index.html', 'jogos/espiao/jogo.js', 'jogos/espiao/logica.js', 'jogos/espiao/passos.js', 'jogos/espiao/estilo.css']) {
+  for (const caminho of ['index.html', 'manifest.webmanifest', 'app/menu.js', 'jogos/lista.js', 'jogos/impostor/index.html', 'jogos/impostor/passos.js', 'jogos/espiao/index.html', 'jogos/espiao/jogo.js', 'jogos/espiao/logica.js', 'jogos/espiao/passos.js', 'jogos/espiao/estilo.css', 'jogos/quem-sou-eu/index.html', 'jogos/quem-sou-eu/jogo.js', 'jogos/quem-sou-eu/logica.js', 'jogos/quem-sou-eu/palavras.js', 'jogos/quem-sou-eu/passos.js', 'jogos/quem-sou-eu/estilo.css']) {
     assert.ok(lista.includes(caminho), `${caminho} tem de estar na lista do sw.js`);
   }
   for (const caminho of lista) {
@@ -220,6 +220,11 @@ test('abre o menu, Ver Jogos e o Impostor sem rede', async () => {
     const respostaProibida = await menu.goto(base + 'jogos/palavra-proibida/index.html');
     assert.equal(respostaProibida.status(), 200, 'a Palavra Proibida tem de abrir sem rede');
     assert.match(await menu.title(), /Proibida/);
+
+    // 5d. Quem Sou Eu, nunca visitado nesta sessão: abre só porque está na pré-carga.
+    const respostaQuemSou = await menu.goto(base + 'jogos/quem-sou-eu/index.html');
+    assert.equal(respostaQuemSou.status(), 200, 'o Quem Sou Eu tem de abrir sem rede');
+    assert.match(await menu.title(), /Quem Sou Eu/);
 
     // 6. Endereço terminado em "/" também abre sem rede.
     const respostaPasta = await menu.goto(base + 'jogos/impostor/');

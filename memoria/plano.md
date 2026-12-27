@@ -51,7 +51,7 @@ Filmes e séries
 
 # Próximo: app SuntierGames
 
-Estado: GatherPlay publicada em https://leo-hallss.github.io/Jogodoimpostor/ com Impostor, Espião e Palavra Proibida (o Pages publica o ramo main). Próximo: F4 (Quem Sou Eu?) ou F5 (Máfia), à escolha do utilizador.
+Estado: GatherPlay publicada em https://leo-hallss.github.io/Jogodoimpostor/ com Impostor, Espião, Palavra Proibida e Quem Sou Eu? (o Pages publica o ramo main). Próximo: F5 (Máfia), só depois de o utilizador pedir. Por testar num telemóvel real: sensor, som, vibração, ecrã aceso.
 
 Decidido pelo utilizador:
 - App web por link, instalável e sem internet. Link em GitHub Pages (remoto já existe: Leo-hallss/Jogodoimpostor).
@@ -78,7 +78,8 @@ Decidido pelo utilizador:
 - [x] F1d. Conferência: todos os testes, capturas vistas, LEIA-ME atualizado. Depois o utilizador testa.
 - [x] F2. Espião (etapas em baixo).
 - [x] F3. Palavra Proibida.
-- [ ] F4 e F5. Quem Sou Eu? e Máfia, um de cada vez.
+- [x] F4. Quem Sou Eu?
+- [ ] F5. Máfia (falta pedido do utilizador).
 - [x] F6. GitHub Pages ativo a partir do `main`. Publicar = avançar `main` para o `suntiergames`.
 
 ## Contrato técnico (F1)
@@ -175,3 +176,34 @@ Contrato de `logica.js`: `window.LogicaProibida` (sem DOM, estado imutável, `al
 - `baralho({ cartas, usadas, aleatorio })` -> `{ tirar() -> carta, usadas() -> [palavras] }`
 - `novaVez()` -> `{ jogadas: [], passagens: 0 }`; `jogar(vez, carta, 'certo'|'erro'|'passar')` -> vez nova (lança erro na 4.ª passagem); `corrigir(vez, indice, resultado)`; `pontosDaVez(vez)`
 - `fecharVez(partida, vez)` -> partida nova; `estado(partida)` -> `{ fim, vencedor: 0|1|null, desempate }`
+
+## F4: Quem Sou Eu? (verde #39ff88)
+
+Etapas:
+- [x] F4a. `jogos/quem-sou-eu/logica.js` e `testes/quemsou-logica.test.js`. Pronto quando: regras e inclinação testadas.
+- [x] F4b. `jogos/quem-sou-eu/palavras.js` (6 temas x 40) e `testes/quemsou-palavras.test.js`. Pronto quando: teste passa e o orquestrador leu a lista.
+- [x] F4c. `index.html`, `jogo.js`, `passos.js`, `estilo.css`. Pronto quando: uma partida completa corre com sensor simulado.
+- [x] F4d. Integração: lista 'pronto', sw.js (v6 e precarga), package.json, LEIA-ME, prefixo `jogoQuemSou.` em apagarDados, `testes/quemsou.test.js`.
+- [x] F4e. Conferência pelo orquestrador, publicar no `main` e mandar o link.
+
+Regras em detalhe (* = decidido pelo orquestrador; dizer ao utilizador):
+- 2 ou mais jogadores (*máx. 20), cada um por si. *Cada ronda, todos jogam uma vez de 60 s; 1, 2 ou 3 rondas (*por omissão 1). *A ordem é sorteada.
+- Telemóvel na testa, ecrã para fora. Inclinar para baixo (ecrã para o chão) = acertou, +1. Para cima (ecrã para o teto) = passa, 0. *Passagens sem limite.
+- *Só começa quando o telemóvel está na vertical, com contagem 3, 2, 1. É preciso voltar à vertical para sair a palavra seguinte.
+- Com sensor não há botões. *Sem sensor ou com a autorização recusada aparecem "Acertou" e "Passar" (o utilizador não respondeu a esta pergunta; dizer-lhe).
+- *A palavra que fica no ecrã no fim do tempo não conta. *Resumo com correção. *Empate: vitória partilhada.
+- *6 temas à escolha, todos ligados por omissão. As palavras não se repetem até saírem todas.
+
+Contrato de `palavras.js`: `window.PALAVRAS_QUEMSOU = [{ id, nome, icone, palavras: [40 textos] }, ...]`; ids: famosos, personagens, animais, profissoes, objetos, comida. Nenhuma palavra repetida entre temas.
+
+Contrato de `logica.js`: `window.LogicaQuemSou` (sem DOM, estado imutável, `aleatorio(max)` opcional, por omissão crypto)
+- `MIN_JOGADORES` 2, `MAX_JOGADORES` 20, `MAX_NOME` 20, `RONDAS` [1,2,3], `SEGUNDOS` 60
+- `validarNomes(lista)` -> `{ ok, erros, nomes }`
+- `criarPartida({ jogadores, rondas, aleatorio })` -> `{ ordem: [nomes baralhados], rondas, vez: 0, historico: [] }`
+- `vezAtual(partida)` -> `{ jogador, ronda, numero, total }` (numero = posição de 1 a total de vezes)
+- `baralho({ palavras, usadas, aleatorio })` -> `{ tirar() -> texto, usadas() -> [textos] }`. `usadas` pode ter palavras de temas desligados: ficam preservadas em `usadas()`; ao esgotar as escolhidas só essas se limpam, sem dar logo a última.
+- `novaVez()` -> `{ jogadas: [] }`; `jogar(vez, palavra, 'certo'|'passar')`; `corrigir(vez, indice, resultado)`; `pontosDaVez(vez)`; jogada = `{ p, resultado }`
+- `fecharVez(partida, vez)` -> partida nova; `classificacao(partida)` -> `[{ nome, pontos, lugar }]` ordenada, empatados com o mesmo lugar (1, 1, 3); `estado(partida)` -> `{ fim, vencedores: [nomes] }`
+- `normalZ(beta, gamma)` = cos(beta)*cos(gamma), em graus: +1 ecrã para o teto, -1 ecrã para o chão, 0 vertical. Não depende de o telemóvel estar ao alto ou deitado.
+- `criarDetetor()` -> `{ ler(beta, gamma, agoraMs) -> null|'certo'|'passar'|'pronto', vertical(), armado(), reiniciar() }`. Dispara com |normalZ| >= 0.6 mantido 100 ms ou mais ('certo' se negativo, 'passar' se positivo), uma só vez; rearma com |normalZ| <= 0.35 mantido 100 ms, e nesse momento devolve 'pronto'. Começa desarmado. Valores null ou não finitos são ignorados.
+- `rotacaoTexto(beta, gamma, anguloEcra, anterior)` -> 0|90|180|270, graus CSS no sentido dos ponteiros para o texto ficar direito, mesmo com a rotação do telemóvel bloqueada. ux = -cos(beta)*sin(gamma), uy = sin(beta); a = atan2(ux, uy) em graus; resultado = a - anguloEcra, arredondado a 90 e normalizado. Se |normalZ| > 0.6 mantém `anterior`; histerese: só muda se ficar a menos de 35 graus do novo múltiplo.

@@ -38,9 +38,9 @@ window.SUNTIER_JOGOS = [
     frase: 'Tens uma palavra na testa. Adivinha-a com as pistas dos outros.',
     icone: '❓',
     cor: '#39ff88',
-    jogadores: '2 ou mais',
+    jogadores: '2 a 20',
     tipo: 'grupo',
-    estado: 'breve'
+    estado: 'pronto'
   },
   {
     id: 'mafia',

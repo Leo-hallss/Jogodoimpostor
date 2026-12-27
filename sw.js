@@ -3,7 +3,7 @@
 // com limite de 3 s; se a rede falhar ou demorar, usa a cópia guardada.
 // O domínio github.io é partilhado com outros projetos: só mexe em caches "suntiergames-".
 
-const VERSAO = 'v5';
+const VERSAO = 'v6';
 // Prefixo do nome antigo (suntiergames-). Mantém-se para que a cache de quem já usa a app seja a mesma
 // e nada se perca. Só se apagam caches com este prefixo.
 const PREFIXO = 'suntiergames-';
@@ -35,6 +35,12 @@ const PRECARGA = [
   "jogos/palavra-proibida/cartas.js",
   "jogos/palavra-proibida/passos.js",
   "jogos/palavra-proibida/estilo.css",
+  "jogos/quem-sou-eu/index.html",
+  "jogos/quem-sou-eu/jogo.js",
+  "jogos/quem-sou-eu/logica.js",
+  "jogos/quem-sou-eu/palavras.js",
+  "jogos/quem-sou-eu/passos.js",
+  "jogos/quem-sou-eu/estilo.css",
   "icones/icone.svg",
   "icones/icon-192.png",
   "icones/icon-512.png",

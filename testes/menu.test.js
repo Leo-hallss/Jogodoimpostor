@@ -432,6 +432,7 @@ test('apagar dados: cancelar e Escape não apagam; apagar tudo só limpa as chav
       localStorage.setItem('jogoImpostor.categorias', JSON.stringify([]));
       localStorage.setItem('jogoEspiao.partida', JSON.stringify({ x: 1 }));
       localStorage.setItem('jogoProibida.partida', JSON.stringify({ x: 1 }));
+      localStorage.setItem('jogoQuemSou.usadas', JSON.stringify(['Ana']));
       localStorage.setItem('outraApp.x', 'fica');
       sessionStorage.setItem('jogoImpostor.jogadores', JSON.stringify(['Ana']));
     });
@@ -469,7 +470,7 @@ test('apagar dados: cancelar e Escape não apagam; apagar tudo só limpa as chav
     await caixa.waitFor({ state: 'visible' });
     await page.getByRole('button', { name: 'Apagar tudo', exact: true }).click();
     await caixa.waitFor({ state: 'hidden' });
-    for (const chave of ['suntier.favoritos', 'suntier.prefs', 'jogoImpostor.categorias', 'jogoEspiao.partida', 'jogoProibida.partida', 'jogoImpostor.jogadores']) {
+    for (const chave of ['suntier.favoritos', 'suntier.prefs', 'jogoImpostor.categorias', 'jogoEspiao.partida', 'jogoProibida.partida', 'jogoQuemSou.usadas', 'jogoImpostor.jogadores']) {
       assert.equal(await existe(chave), false, chave + ' tem de ser apagada');
     }
     assert.equal(await page.evaluate(() => localStorage.getItem('outraApp.x')), 'fica', 'uma chave alheia fica');
